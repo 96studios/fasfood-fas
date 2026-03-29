@@ -1,0 +1,2610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyEats - Finance Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            background: #f0f2f5;
+            min-height: 100vh;
+        }
+
+        /* Login Page */
+        .login-container {
+            max-width: 400px;
+            margin: 100px auto;
+            padding: 40px;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+
+        .login-logo {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .login-logo i {
+            font-size: 3rem;
+            color: #FF7B31;
+        }
+
+        .login-logo h2 {
+            color: #2D2D2D;
+            margin-top: 10px;
+        }
+
+        .login-form input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .login-form button {
+            width: 100%;
+            padding: 15px;
+            background: #FF7B31;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .login-form button:hover {
+            background: #e05d1e;
+        }
+
+        .login-form button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .error-message {
+            color: #dc3545;
+            text-align: center;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: none;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: white;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.05);
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 100;
+        }
+
+        .sidebar-header {
+            padding: 30px 20px;
+            background: linear-gradient(135deg, #FF7B31, #FFAA53);
+            color: white;
+            text-align: center;
+        }
+
+        .sidebar-header i {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .sidebar-header h3 {
+            font-size: 1.2rem;
+        }
+
+        .sidebar-menu {
+            padding: 20px 0;
+        }
+
+        .menu-item {
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+
+        .menu-item:hover {
+            background: #f8f9fa;
+            color: #FF7B31;
+        }
+
+        .menu-item.active {
+            background: #fff8f0;
+            color: #FF7B31;
+            border-left-color: #FF7B31;
+        }
+
+        .menu-item i {
+            width: 24px;
+            font-size: 1.2rem;
+        }
+
+        .main-content {
+            margin-left: 280px;
+            padding: 30px;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .page-title h1 {
+            color: #2D2D2D;
+            font-size: 1.8rem;
+        }
+
+        .page-title p {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .logout-btn {
+            padding: 10px 20px;
+            background: #dc3545;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: background 0.3s;
+        }
+
+        .logout-btn:hover {
+            background: #bb2d3b;
+        }
+
+        /* Stats Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .stat-card h3 {
+            color: #666;
+            font-size: 1rem;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .number {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #FF7B31;
+        }
+
+        .stat-card .label {
+            color: #999;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        /* Action Bar */
+        .action-bar {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #FF7B31;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #e05d1e;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #218838;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #bb2d3b;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #2D2D2D;
+        }
+
+        .btn-warning:hover {
+            background: #e0a800;
+        }
+
+        .btn-info {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #138496;
+        }
+
+        /* Filters */
+        .filters-bar {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .filter-select {
+            padding: 8px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            min-width: 150px;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 6px;
+            font-size: 0.95rem;
+        }
+
+        /* Tables */
+        .table-container {
+            background: white;
+            border-radius: 15px;
+            overflow-x: auto;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 1000px;
+        }
+
+        th {
+            background: #f8f9fa;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: #2D2D2D;
+            border-bottom: 2px solid #e1e5e9;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #e1e5e9;
+            color: #666;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        /* Compact Table for Dashboard */
+        .compact-table {
+            min-width: 800px;
+        }
+
+        .compact-table th,
+        .compact-table td {
+            padding: 10px;
+            font-size: 0.9rem;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-paid {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-not_paid {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-suspended {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .status-blocked {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-inactive {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+
+        .status-pending_next {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        /* Action Buttons */
+        .action-btns {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.3s;
+        }
+
+        .action-btn i {
+            font-size: 0.8rem;
+        }
+
+        .view-btn {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .view-btn:hover {
+            background: #138496;
+        }
+
+        .edit-btn {
+            background: #FF7B31;
+            color: white;
+        }
+
+        .edit-btn:hover {
+            background: #e05d1e;
+        }
+
+        .receipt-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .receipt-btn:hover {
+            background: #218838;
+        }
+
+        .invoice-btn {
+            background: #ffc107;
+            color: #2D2D2D;
+        }
+
+        .invoice-btn:hover {
+            background: #e0a800;
+        }
+
+        .delete-btn {
+            background: #dc3545;
+            color: white;
+        }
+
+        .delete-btn:hover {
+            background: #bb2d3b;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 30px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        .modal-header h2 {
+            color: #2D2D2D;
+        }
+
+        .close-modal {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .close-modal:hover {
+            color: #666;
+        }
+
+        .modal-form .form-group {
+            margin-bottom: 20px;
+        }
+
+        .modal-form label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #2D2D2D;
+        }
+
+        .modal-form input,
+        .modal-form select,
+        .modal-form textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .modal-form .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Shop Detail Modal */
+        .shop-detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .detail-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .detail-item .label {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .detail-item .value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #2D2D2D;
+        }
+
+        /* Loading Spinner */
+        .loading-spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #FF7B31;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Alert */
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeeba;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 0;
+                transform: translateX(-100%);
+            }
+            
+            .main-content {
+                margin-left: 0;
+                padding: 20px;
+            }
+            
+            .modal-content {
+                width: 95%;
+                padding: 20px;
+            }
+            
+            .modal-form .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-bar {
+                flex-direction: column;
+            }
+            
+            .filters-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .search-box {
+                width: 100%;
+            }
+            
+            .shop-detail-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+        <div class="login-logo">
+            <i class="fas fa-store"></i>
+            <h2>EasyEats Admin</h2>
+            <p style="color: #666; margin-top: 5px;">Finance Dashboard</p>
+        </div>
+        <form id="loginForm" class="login-form">
+            <input type="email" id="email" placeholder="Email Address" required>
+            <input type="password" id="password" placeholder="Password" required>
+            <button type="submit" id="loginBtn">
+                <span>Login to Dashboard</span>
+            </button>
+            <div id="loginError" class="error-message"></div>
+        </form>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="dashboard">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-store"></i>
+                <h3>EasyEats Admin</h3>
+                <p style="font-size: 0.85rem; opacity: 0.9;">Finance Dashboard</p>
+            </div>
+            <div class="sidebar-menu">
+                <div class="menu-item active" onclick="switchPage('dashboard', event)">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="menu-item" onclick="switchPage('shops', event)">
+                    <i class="fas fa-store"></i>
+                    <span>Manage Shops</span>
+                </div>
+                <div class="menu-item" onclick="switchPage('payments', event)">
+                    <i class="fas fa-credit-card"></i>
+                    <span>Payments</span>
+                </div>
+                <div class="menu-item" onclick="switchPage('reports', event)">
+                    <i class="fas fa-file-invoice"></i>
+                    <span>Reports</span>
+                </div>
+                <div class="menu-item" onclick="switchPage('settings', event)">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="page-title">
+                    <h1 id="pageTitle">Dashboard</h1>
+                    <p id="pageSubtitle">Welcome back, Admin</p>
+                </div>
+                <div class="admin-info">
+                    <span id="adminEmail" style="color: #666;"></span>
+                    <button class="logout-btn" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Logout
+                    </button>
+                </div>
+            </div>
+
+            <!-- Alert Container -->
+            <div id="alertMessage" class="alert"></div>
+
+            <!-- Dashboard Page (Compact View) -->
+            <div id="dashboardPage">
+                <!-- Stats Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total Shops</h3>
+                        <div class="number" id="totalShops">0</div>
+                        <div class="label">Registered shops</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Paid This Month</h3>
+                        <div class="number" id="paidThisMonth">0</div>
+                        <div class="label">Payments received</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Not Paid</h3>
+                        <div class="number" id="notPaid">0</div>
+                        <div class="label">Due for payment</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Suspended</h3>
+                        <div class="number" id="suspended">0</div>
+                        <div class="label">Late payment + R50 fee</div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="action-bar">
+                    <button class="btn btn-primary" onclick="openAddShopModal()">
+                        <i class="fas fa-plus"></i> Add New Shop
+                    </button>
+                    <button class="btn btn-success" onclick="generateAllReceipts()">
+                        <i class="fas fa-file-invoice"></i> Generate All Receipts
+                    </button>
+                    <button class="btn btn-warning" onclick="generateAllInvoices()">
+                        <i class="fas fa-file-pdf"></i> Generate Due Invoices
+                    </button>
+                    <button class="btn btn-danger" onclick="checkLatePayments()">
+                        <i class="fas fa-exclamation-triangle"></i> Check Late Payments
+                    </button>
+                </div>
+
+                <!-- Recent Shops (Compact Table) -->
+                <div style="background: white; padding: 20px; border-radius: 15px;">
+                    <h3 style="margin-bottom: 20px;">Recent Shops</h3>
+                    <div style="overflow-x: auto;">
+                        <table class="compact-table">
+                            <thead>
+                                <tr>
+                                    <th>Shop ID</th>
+                                    <th>Shop Name</th>
+                                    <th>Owner</th>
+                                    <th>Monthly Total</th>
+                                    <th>Payment Status</th>
+                                    <th>Shop Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentShopsTable">
+                                <tr>
+                                    <td colspan="7" style="text-align: center; padding: 30px;">Loading shops...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shops Management Page (Full View) -->
+            <div id="shopsPage" style="display: none;">
+                <!-- Action Bar -->
+                <div class="action-bar">
+                    <button class="btn btn-primary" onclick="openAddShopModal()">
+                        <i class="fas fa-plus"></i> Add New Shop
+                    </button>
+                    <button class="btn btn-success" onclick="exportShopsCSV()">
+                        <i class="fas fa-download"></i> Export CSV
+                    </button>
+                </div>
+
+                <!-- Filters -->
+                <div class="filters-bar">
+                    <div class="filter-group">
+                        <label>Payment Status:</label>
+                        <select id="paymentFilter" class="filter-select" onchange="filterShops()">
+                            <option value="all">All Payment Status</option>
+                            <option value="paid">Paid</option>
+                            <option value="not_paid">Not Paid</option>
+                            <option value="suspended">Suspended</option>
+                            <option value="blocked">Blocked</option>
+                            <option value="pending_next">Pending Next Month</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Shop Status:</label>
+                        <select id="shopStatusFilter" class="filter-select" onchange="filterShops()">
+                            <option value="all">All Shop Status</option>
+                            <option value="active">Active</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                    </div>
+                    <div class="search-box">
+                        <input type="text" id="searchInput" placeholder="Search by shop name, owner, or phone..." onkeyup="filterShops()">
+                        <button class="btn btn-primary" onclick="filterShops()">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Shops Table (Full View) -->
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Shop ID</th>
+                                <th>Shop Name</th>
+                                <th>Owner</th>
+                                <th>Phone</th>
+                                <th>Email</th>
+                                <th>Menu Items</th>
+                                <th>Till</th>
+                                <th>Monthly Total</th>
+                                <th>Payment Status</th>
+                                <th>Shop Status</th>
+                                <th>Due Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="shopsTableBody">
+                            <tr>
+                                <td colspan="12" style="text-align: center; padding: 50px;">Loading shops...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Payments Page -->
+            <div id="paymentsPage" style="display: none;">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Total Collected</h3>
+                        <div class="number" id="totalCollected">R0</div>
+                        <div class="label">This month</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Pending</h3>
+                        <div class="number" id="pendingAmount">R0</div>
+                        <div class="label">Due this month</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Late Fees</h3>
+                        <div class="number" id="lateFeesTotal">R0</div>
+                        <div class="label">From suspended shops</div>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Shop Name</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Late Fee</th>
+                                <th>Receipt</th>
+                            </tr>
+                        </thead>
+                        <tbody id="paymentsTableBody">
+                            <tr>
+                                <td colspan="6" style="text-align: center; padding: 50px;">Loading payments...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Reports Page -->
+            <div id="reportsPage" style="display: none;">
+                <div class="action-bar">
+                    <button class="btn btn-primary" onclick="generateMonthlyReport()">
+                        <i class="fas fa-file-pdf"></i> Generate Monthly Report
+                    </button>
+                    <button class="btn btn-success" onclick="exportPaymentsCSV()">
+                        <i class="fas fa-download"></i> Export Payments CSV
+                    </button>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <h3>Monthly Revenue</h3>
+                        <div class="number" id="monthlyRevenue">R0</div>
+                        <div class="label" id="monthlyRevenuePeriod">Current month</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Average per Shop</h3>
+                        <div class="number" id="averagePerShop">R0</div>
+                        <div class="label">Monthly average</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Collection Rate</h3>
+                        <div class="number" id="collectionRate">0%</div>
+                        <div class="label">Paid vs due</div>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Month</th>
+                                <th>Total Shops</th>
+                                <th>Paid</th>
+                                <th>Not Paid</th>
+                                <th>Suspended</th>
+                                <th>Pending Next</th>
+                                <th>Revenue</th>
+                                <th>Late Fees</th>
+                                <th>Report</th>
+                            </tr>
+                        </thead>
+                        <tbody id="reportsTableBody">
+                            <tr>
+                                <td colspan="9" style="text-align: center; padding: 50px;">Loading reports...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Settings Page -->
+            <div id="settingsPage" style="display: none;">
+                <div style="background: white; padding: 30px; border-radius: 15px;">
+                    <h3 style="margin-bottom: 20px;">System Settings</h3>
+                    
+                    <div class="form-group">
+                        <label>Payment Cut-off Day</label>
+                        <input type="number" id="paymentDay" value="15" min="1" max="28" class="form-control">
+                        <small style="color: #666;">Shops created after this day will be marked as "pending next month"</small>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Late Fee Cut-off Day</label>
+                        <input type="number" id="lateFeeDay" value="3" min="1" max="28" class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Late Fee Amount (R)</label>
+                        <input type="number" id="lateFeeAmount" value="50" min="0" class="form-control">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>WhatsApp Business Number</label>
+                        <input type="text" id="whatsappNumber" placeholder="e.g., 27831234567" class="form-control">
+                    </div>
+                    
+                    <button style="margin-top: 20px;" class="btn btn-primary" onclick="saveSettings()">
+                        <i class="fas fa-save"></i> Save Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add/Edit Shop Modal -->
+    <div id="shopModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Add New Shop</h2>
+                <span class="close-modal" onclick="closeShopModal()">&times;</span>
+            </div>
+            <form id="shopForm" class="modal-form" onsubmit="saveShop(event)">
+                <input type="hidden" id="shopId">
+                
+                <div class="form-group" style="background: #e7f3ff; padding: 10px; border-radius: 8px; margin-bottom: 15px;">
+                    <label>Shop ID</label>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #FF7B31;" id="generatedShopId">---</div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Shop Name *</label>
+                    <input type="text" id="shopNameInput" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Owner Name *</label>
+                        <input type="text" id="ownerNameInput" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Owner Phone *</label>
+                        <input type="tel" id="ownerPhoneInput" required>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="shopEmailInput">
+                    </div>
+                    <div class="form-group">
+                        <label>Business Type</label>
+                        <select id="businessTypeInput">
+                            <option value="spaza">Spaza Shop</option>
+                            <option value="takeaway">Takeaway</option>
+                            <option value="tuckshop">Tuckshop</option>
+                            <option value="restaurant">Restaurant</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Address</label>
+                    <textarea id="shopAddressInput" rows="2"></textarea>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Menu Items Count *</label>
+                        <input type="number" id="menuItemsInput" value="10" min="5" max="50" required oninput="calculateTotal()">
+                    </div>
+                    <div class="form-group">
+                        <label>Created Date *</label>
+                        <input type="date" id="createdDateInput" required onchange="updatePaymentStatusFromDate()">
+                    </div>
+                </div>
+                
+                <!-- Till System Checkbox -->
+                <div class="form-group" style="background: #f0f9ff; padding: 15px; border-radius: 8px;">
+                    <label style="display: flex; align-items: center; gap: 15px;">
+                        <input type="checkbox" id="hasTillInput" onchange="calculateTotal()" style="width: 20px; height: 20px;">
+                        <span>Add Till System <strong>(+R50/month)</strong></span>
+                    </label>
+                </div>
+                
+                <!-- Price Display -->
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 8px;">
+                    <p>Monthly Total: <strong id="totalDisplay">R150</strong></p>
+                    <input type="hidden" id="monthlyTotalInput" value="150">
+                </div>
+
+                <!-- Payment Status based on creation date -->
+                <div class="form-group" style="background: #fff3cd; padding: 15px; border-radius: 8px;">
+                    <label>Payment Status (Auto-calculated from creation date)</label>
+                    <div id="calculatedPaymentStatusDisplay" style="font-weight: bold; color: #856404;">Based on creation date</div>
+                    <input type="hidden" id="paymentStatusInput" value="not_paid">
+                </div>
+                
+                <div class="form-group">
+                    <label>Shop Status</label>
+                    <select id="shopStatusInput">
+                        <option value="active">Active</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Due Date</label>
+                    <input type="date" id="dueDateInput" readonly>
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary" id="saveShopBtn">Save Shop</button>
+                    <button type="button" class="btn btn-danger" onclick="closeShopModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Shop Detail Modal -->
+    <div id="shopDetailModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Shop Details</h2>
+                <span class="close-modal" onclick="closeShopDetailModal()">&times;</span>
+            </div>
+            <div id="shopDetailContent">
+                <!-- Content populated dynamically -->
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="editShopFromDetail()">
+                    <i class="fas fa-edit"></i> Edit Shop
+                </button>
+                <button class="btn btn-success" onclick="generateReceiptFromDetail()">
+                    <i class="fas fa-receipt"></i> Generate Receipt
+                </button>
+                <button class="btn btn-danger" onclick="closeShopDetailModal()">
+                    Close
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Receipt Modal -->
+    <div id="receiptModal" class="modal">
+        <div class="modal-content" style="max-width: 400px;">
+            <div class="modal-header">
+                <h2>Payment Receipt</h2>
+                <span class="close-modal" onclick="closeReceiptModal()">&times;</span>
+            </div>
+            <div id="receiptContent" style="padding: 20px; text-align: center;">
+                <!-- Receipt generated here -->
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="downloadReceipt()">
+                    <i class="fas fa-download"></i> Download PDF
+                </button>
+                <button class="btn btn-success" onclick="sendReceiptWhatsApp()">
+                    <i class="fab fa-whatsapp"></i> Send via WhatsApp
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        // Import Firebase
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-app.js";
+        import { getAnalytics } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-analytics.js";
+        import { 
+            getAuth, 
+            signInWithEmailAndPassword, 
+            signOut, 
+            onAuthStateChanged 
+        } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-auth.js";
+        import {
+            getFirestore,
+            collection,
+            addDoc,
+            getDocs,
+            getDoc,
+            doc,
+            updateDoc,
+            deleteDoc,
+            query,
+            where,
+            orderBy,
+            Timestamp
+        } from "https://www.gstatic.com/firebasejs/12.9.0/firebase-firestore.js";
+
+        // Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDFJK6OkmOOrDjVFwn9INomb1jAbg11YLo",
+            authDomain: "easyeats-finance-dashboard.firebaseapp.com",
+            projectId: "easyeats-finance-dashboard",
+            storageBucket: "easyeats-finance-dashboard.firebasestorage.app",
+            messagingSenderId: "564873442664",
+            appId: "1:564873442664:web:33d4cdecd1bc633c8952dd",
+            measurementId: "G-07Z5ZKCNGC"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const analytics = getAnalytics(app);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // Global variables
+        let currentUser = null;
+        let shops = [];
+        let payments = [];
+        let currentShopDetail = null;
+        let settings = {
+            paymentDay: 15,
+            lateFeeDay: 3,
+            lateFeeAmount: 50,
+            whatsappNumber: '27817925033'
+        };
+        let currentReceiptData = null;
+
+        // PRICE CALCULATION FUNCTION
+        function calculatePrice(menuItems, hasTill) {
+            const BASE_ITEMS = 10;
+            const PRICE_PER_ITEM = 15;
+            const TILL_PRICE = 50;
+            
+            let menuCost = menuItems * PRICE_PER_ITEM;
+            let tillCost = hasTill ? TILL_PRICE : 0;
+            let total = menuCost + tillCost;
+            
+            return {
+                menuItems: menuItems,
+                menuCost: menuCost,
+                hasTill: hasTill,
+                tillCost: tillCost,
+                total: total
+            };
+        }
+
+        // Calculate payment status based on creation date
+        function calculatePaymentStatusFromDate(createdDate) {
+            if (!createdDate) return 'not_paid';
+            
+            const date = new Date(createdDate);
+            const day = date.getDate();
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            
+            // If created after the 15th, mark as "pending next month"
+            if (day > settings.paymentDay) {
+                return 'pending_next';
+            } else {
+                return 'not_paid';
+            }
+        }
+
+        // Update UI when creation date changes
+        window.updatePaymentStatusFromDate = function() {
+    const createdDateInput = document.getElementById('createdDateInput');
+    const paymentStatusDisplay = document.getElementById('calculatedPaymentStatusDisplay');
+    const paymentStatusInput = document.getElementById('paymentStatusInput');
+    
+    if (createdDateInput && createdDateInput.value) {
+        const date = new Date(createdDateInput.value);
+        const day = date.getDate();
+        
+        let status = '';
+        let statusText = '';
+        
+        if (day > settings.paymentDay) {
+            status = 'pending_next';
+            statusText = 'Pending Next Month (created after 15th) - Pay next month';
+        } else {
+            status = 'not_paid';
+            statusText = 'Not Paid (created before/on 15th) - Pay this month';
+        }
+        
+        console.log('Date selected:', createdDateInput.value, 'Day:', day, 'Status:', status);
+        
+        paymentStatusDisplay.textContent = statusText;
+        paymentStatusInput.value = status;
+        
+        // Update due date based on status
+        updateDueDateFromStatus(createdDateInput.value, status);
+    }
+};
+
+       // Update due date based on payment status
+function updateDueDateFromStatus(createdDate, status) {
+    const dueDateInput = document.getElementById('dueDateInput');
+    const date = new Date(createdDate);
+    
+    // Check if date is valid
+    if (isNaN(date.getTime())) {
+        console.error('Invalid date:', createdDate);
+        return;
+    }
+    
+    // Get current month and year from creation date
+    let year = date.getFullYear();
+    let month = date.getMonth();
+    let day = date.getDate();
+    
+    console.log('Creating date:', date.toDateString(), 'Day:', day, 'Month:', month + 1, 'Year:', year);
+    console.log('Status:', status, 'Cut-off day:', settings.paymentDay);
+    
+    // Calculate due date (always 1st of next month after creation)
+    // For shops created after 15th, they're pending next month but still due on 1st of next month
+    month = month + 1; // Always go to next month
+    
+    // Handle December to January rollover
+    if (month > 11) {
+        month = 0;
+        year = year + 1;
+    }
+    
+    // Set to 1st of the calculated month
+    const dueDate = new Date(year, month, 1);
+    
+    // Format as YYYY-MM-DD for input[type="date"]
+    const dueYear = dueDate.getFullYear();
+    const dueMonth = String(dueDate.getMonth() + 1).padStart(2, '0');
+    const dueDay = String(dueDate.getDate()).padStart(2, '0');
+    const formattedDueDate = `${dueYear}-${dueMonth}-${dueDay}`;
+    
+    console.log('Final due date:', dueDate.toDateString(), 'Formatted:', formattedDueDate);
+    dueDateInput.value = formattedDueDate;
+}
+
+        // Update UI with price calculation
+        window.calculateTotal = function() {
+            const menuItemsInput = document.getElementById('menuItemsInput');
+            const hasTillInput = document.getElementById('hasTillInput');
+            const totalDisplay = document.getElementById('totalDisplay');
+            const monthlyTotalInput = document.getElementById('monthlyTotalInput');
+            
+            if (!menuItemsInput) return;
+            
+            const menuItems = parseInt(menuItemsInput.value) || 10;
+            const hasTill = hasTillInput ? hasTillInput.checked : false;
+            
+            const price = calculatePrice(menuItems, hasTill);
+            
+            if (totalDisplay) {
+                totalDisplay.textContent = 'R' + price.total;
+            }
+            if (monthlyTotalInput) {
+                monthlyTotalInput.value = price.total;
+            }
+        };
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const menuItemsInput = document.getElementById('menuItemsInput');
+            if (menuItemsInput) {
+                menuItemsInput.addEventListener('input', calculateTotal);
+            }
+
+            const createdDateInput = document.getElementById('createdDateInput');
+            if (createdDateInput) {
+                createdDateInput.addEventListener('change', updatePaymentStatusFromDate);
+            }
+
+            calculateTotal();
+
+            // Check auth state
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    currentUser = user;
+                    showDashboard();
+                    loadData();
+                    document.getElementById('adminEmail').textContent = user.email;
+                } else {
+                    showLogin();
+                }
+            });
+
+            // Load settings from localStorage
+            loadSettings();
+        });
+
+        // Login function
+        window.login = async function(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const loginBtn = document.getElementById('loginBtn');
+            const errorDiv = document.getElementById('loginError');
+            
+            loginBtn.disabled = true;
+            loginBtn.innerHTML = '<span class="loading-spinner"></span> Logging in...';
+            errorDiv.textContent = '';
+            
+            try {
+                const userCredential = await signInWithEmailAndPassword(auth, email, password);
+                currentUser = userCredential.user;
+                showDashboard();
+            } catch (error) {
+                console.error('Login error:', error);
+                errorDiv.textContent = 'Invalid email or password. Please try again.';
+                loginBtn.disabled = false;
+                loginBtn.innerHTML = '<span>Login to Dashboard</span>';
+            }
+        };
+
+        // Logout function
+        window.logout = async function() {
+            try {
+                await signOut(auth);
+                showLogin();
+            } catch (error) {
+                console.error('Logout error:', error);
+                showAlert('Error logging out', 'danger');
+            }
+        };
+
+        // Show login page
+        function showLogin() {
+            document.getElementById('loginPage').style.display = 'block';
+            document.getElementById('dashboard').style.display = 'none';
+        }
+
+        // Show dashboard
+        function showDashboard() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+        }
+
+        // Switch between pages
+        window.switchPage = function(page, event) {
+            if (event) {
+                document.querySelectorAll('.menu-item').forEach(item => {
+                    item.classList.remove('active');
+                });
+                event.currentTarget.classList.add('active');
+            }
+            
+            // Hide all pages
+            document.getElementById('dashboardPage').style.display = 'none';
+            document.getElementById('shopsPage').style.display = 'none';
+            document.getElementById('paymentsPage').style.display = 'none';
+            document.getElementById('reportsPage').style.display = 'none';
+            document.getElementById('settingsPage').style.display = 'none';
+            
+            // Show selected page
+            let title = 'Dashboard';
+            let subtitle = 'Welcome back, Admin';
+            
+            switch(page) {
+                case 'dashboard':
+                    document.getElementById('dashboardPage').style.display = 'block';
+                    title = 'Dashboard';
+                    subtitle = 'Overview of your shops';
+                    updateDashboardStats();
+                    renderRecentShops();
+                    break;
+                case 'shops':
+                    document.getElementById('shopsPage').style.display = 'block';
+                    title = 'Manage Shops';
+                    subtitle = 'Add, edit, and manage all shops';
+                    renderShopsTable();
+                    break;
+                case 'payments':
+                    document.getElementById('paymentsPage').style.display = 'block';
+                    title = 'Payments';
+                    subtitle = 'Track all payments and receipts';
+                    renderPaymentsPage();
+                    break;
+                case 'reports':
+                    document.getElementById('reportsPage').style.display = 'block';
+                    title = 'Reports';
+                    subtitle = 'Monthly reports and analytics';
+                    renderReportsPage();
+                    break;
+                case 'settings':
+                    document.getElementById('settingsPage').style.display = 'block';
+                    title = 'Settings';
+                    subtitle = 'Configure system settings';
+                    loadSettingsToForm();
+                    break;
+            }
+            
+            document.getElementById('pageTitle').textContent = title;
+            document.getElementById('pageSubtitle').textContent = subtitle;
+        };
+
+        // Load data from Firestore
+        async function loadData() {
+            try {
+                // Load shops
+                const shopsQuery = query(collection(db, "shops"), orderBy("createdAt", "desc"));
+                const shopsSnapshot = await getDocs(shopsQuery);
+                shops = [];
+                shopsSnapshot.forEach((doc) => {
+                    shops.push({ id: doc.id, ...doc.data() });
+                });
+                
+                // Load payments
+                const paymentsQuery = query(collection(db, "payments"), orderBy("date", "desc"));
+                const paymentsSnapshot = await getDocs(paymentsQuery);
+                payments = [];
+                paymentsSnapshot.forEach((doc) => {
+                    payments.push({ id: doc.id, ...doc.data() });
+                });
+                
+                // Update UI
+                updateDashboardStats();
+                renderRecentShops();
+                renderShopsTable();
+                renderPaymentsPage();
+                renderReportsPage();
+            } catch (error) {
+                console.error('Error loading data:', error);
+                showAlert('Error loading data', 'danger');
+            }
+        }
+
+        // Update dashboard statistics
+        function updateDashboardStats() {
+            const today = new Date();
+            const currentMonth = today.getMonth();
+            const currentYear = today.getFullYear();
+            
+            let totalShops = shops.length;
+            let paidThisMonth = 0;
+            let notPaid = 0;
+            let suspended = 0;
+            let pendingNext = 0;
+            let totalCollected = 0;
+            let pendingAmount = 0;
+            let lateFeesTotal = 0;
+            
+            shops.forEach(shop => {
+                if (shop.paymentStatus === 'paid') {
+                    paidThisMonth++;
+                    const paymentDate = shop.lastPaymentDate ? new Date(shop.lastPaymentDate.seconds * 1000) : null;
+                    if (paymentDate && paymentDate.getMonth() === currentMonth && paymentDate.getFullYear() === currentYear) {
+                        totalCollected += shop.monthlyTotal || 0;
+                    }
+                } else if (shop.paymentStatus === 'not_paid') {
+                    notPaid++;
+                    pendingAmount += shop.monthlyTotal || 0;
+                } else if (shop.paymentStatus === 'suspended') {
+                    suspended++;
+                    pendingAmount += (shop.monthlyTotal || 0) + (shop.lateFee || 0);
+                    lateFeesTotal += shop.lateFee || 0;
+                } else if (shop.paymentStatus === 'pending_next') {
+                    pendingNext++;
+                }
+                
+                if (shop.lateFee) {
+                    lateFeesTotal += shop.lateFee;
+                }
+            });
+            
+            document.getElementById('totalShops').textContent = totalShops;
+            document.getElementById('paidThisMonth').textContent = paidThisMonth;
+            document.getElementById('notPaid').textContent = notPaid;
+            document.getElementById('suspended').textContent = suspended;
+            document.getElementById('totalCollected').textContent = `R${totalCollected}`;
+            document.getElementById('pendingAmount').textContent = `R${pendingAmount}`;
+            document.getElementById('lateFeesTotal').textContent = `R${lateFeesTotal}`;
+            
+            // Calculate monthly revenue and average
+            document.getElementById('monthlyRevenue').textContent = `R${totalCollected}`;
+            const avgPerShop = totalShops > 0 ? Math.round(totalCollected / totalShops) : 0;
+            document.getElementById('averagePerShop').textContent = `R${avgPerShop}`;
+            
+            // Calculate collection rate
+            const totalDue = totalCollected + pendingAmount;
+            const collectionRate = totalDue > 0 ? Math.round((totalCollected / totalDue) * 100) : 0;
+            document.getElementById('collectionRate').textContent = `${collectionRate}%`;
+        }
+
+        // Render recent shops on dashboard (compact view)
+        function renderRecentShops() {
+            const tbody = document.getElementById('recentShopsTable');
+            const recentShops = shops.slice(0, 5);
+            
+            if (recentShops.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 30px;">No shops found</td></tr>';
+                return;
+            }
+            
+            let html = '';
+            recentShops.forEach(shop => {
+                const price = calculatePrice(shop.menuItems || 10, shop.hasTillSystem || false);
+                
+                html += `
+                    <tr>
+                        <td><strong>${shop.shopId || '---'}</strong></td>
+                        <td>${shop.shopName || 'Unknown'}</td>
+                        <td>${shop.ownerName || 'Unknown'}</td>
+                        <td>R${price.total}</td>
+                        <td><span class="status-badge status-${shop.paymentStatus || 'not_paid'}">${(shop.paymentStatus || 'Not Paid').replace('_', ' ')}</span></td>
+                        <td><span class="status-badge status-${shop.shopStatus || 'active'}">${shop.shopStatus || 'Active'}</span></td>
+                        <td class="action-btns">
+                            <button class="action-btn view-btn" onclick="viewShopDetails('${shop.id}')"><i class="fas fa-eye"></i> View</button>
+                            <button class="action-btn edit-btn" onclick="editShop('${shop.id}')"><i class="fas fa-edit"></i></button>
+                            <button class="action-btn receipt-btn" onclick="generateReceipt('${shop.id}')"><i class="fas fa-receipt"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            tbody.innerHTML = html;
+        }
+
+        // Render shops table with filters (full view)
+        function renderShopsTable() {
+            const tbody = document.getElementById('shopsTableBody');
+            const paymentFilter = document.getElementById('paymentFilter')?.value || 'all';
+            const statusFilter = document.getElementById('shopStatusFilter')?.value || 'all';
+            const searchTerm = document.getElementById('searchInput')?.value?.toLowerCase() || '';
+            
+            let filteredShops = [...shops];
+            
+            // Apply filters
+            if (paymentFilter !== 'all') {
+                filteredShops = filteredShops.filter(shop => shop.paymentStatus === paymentFilter);
+            }
+            if (statusFilter !== 'all') {
+                filteredShops = filteredShops.filter(shop => shop.shopStatus === statusFilter);
+            }
+            if (searchTerm) {
+                filteredShops = filteredShops.filter(shop => 
+                    (shop.shopName && shop.shopName.toLowerCase().includes(searchTerm)) ||
+                    (shop.ownerName && shop.ownerName.toLowerCase().includes(searchTerm)) ||
+                    (shop.ownerPhone && shop.ownerPhone.includes(searchTerm)) ||
+                    (shop.shopId && shop.shopId.includes(searchTerm))
+                );
+            }
+            
+            if (filteredShops.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="12" style="text-align: center; padding: 50px;">No shops found</td></tr>';
+                return;
+            }
+            
+            let html = '';
+            filteredShops.forEach(shop => {
+                const menuItems = shop.menuItems || 10;
+                const hasTill = shop.hasTillSystem || false;
+                const price = calculatePrice(menuItems, hasTill);
+                
+                const dueDate = shop.dueDate ? new Date(shop.dueDate.seconds * 1000).toLocaleDateString('en-ZA') : 'Not set';
+                
+                html += `
+                    <tr>
+                        <td><strong>${shop.shopId || '---'}</strong></td>
+                        <td>${shop.shopName || 'Unknown'}</td>
+                        <td>${shop.ownerName || 'Unknown'}</td>
+                        <td>${shop.ownerPhone || '-'}</td>
+                        <td>${shop.shopEmail || '-'}</td>
+                        <td>${menuItems}</td>
+                        <td>${hasTill ? 'Yes (+R50)' : 'No'}</td>
+                        <td><strong>R${price.total}</strong></td>
+                        <td><span class="status-badge status-${shop.paymentStatus || 'not_paid'}">${(shop.paymentStatus || 'Not Paid').replace('_', ' ')}</span></td>
+                        <td><span class="status-badge status-${shop.shopStatus || 'active'}">${shop.shopStatus || 'Active'}</span></td>
+                        <td>${dueDate}</td>
+                        <td class="action-btns">
+                            <button class="action-btn view-btn" onclick="viewShopDetails('${shop.id}')" title="View Details"><i class="fas fa-eye"></i></button>
+                            <button class="action-btn edit-btn" onclick="editShop('${shop.id}')" title="Edit"><i class="fas fa-edit"></i></button>
+                            <button class="action-btn receipt-btn" onclick="generateReceipt('${shop.id}')" title="Receipt"><i class="fas fa-receipt"></i></button>
+                            <button class="action-btn invoice-btn" onclick="generateInvoice('${shop.id}')" title="Invoice"><i class="fas fa-file-invoice"></i></button>
+                            <button class="action-btn delete-btn" onclick="deleteShop('${shop.id}')" title="Delete"><i class="fas fa-trash"></i></button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            tbody.innerHTML = html;
+        }
+
+        // View shop details in modal
+        window.viewShopDetails = async function(shopId) {
+    try {
+        const shopRef = doc(db, "shops", shopId);
+        const shopDoc = await getDoc(shopRef);
+        const shop = { id: shopDoc.id, ...shopDoc.data() };
+        
+        currentShopDetail = shop;
+        
+        const price = calculatePrice(shop.menuItems || 10, shop.hasTillSystem || false);
+        const createdDate = shop.createdAt ? new Date(shop.createdAt.seconds * 1000).toLocaleString('en-ZA') : 'Unknown';
+        
+        // due date YYYY/MM/DD
+        let dueDate = 'Not set';
+        if (shop.dueDate) {
+            const date = new Date(shop.dueDate.seconds * 1000);
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            dueDate = `${year}/${month}/${day}`;
+            console.log('Due date from Firebase:', shop.dueDate.seconds, 'Converted:', date.toString(), 'Formatted:', dueDate);
+        }
+        
+        const lastPayment = shop.lastPaymentDate ? new Date(shop.lastPaymentDate.seconds * 1000).toLocaleString('en-ZA') : 'Never';
+        
+        const content = document.getElementById('shopDetailContent');
+        content.innerHTML = `
+            <div class="shop-detail-grid">
+                <div class="detail-item">
+                    <div class="label">Shop ID</div>
+                    <div class="value">${shop.shopId || '---'}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="label">Shop Name</div>
+                    <div class="value">${shop.shopName || 'Unknown'}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="label">Owner Name</div>
+                    <div class="value">${shop.ownerName || 'Unknown'}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="label">Owner Phone</div>
+                    <div class="value">${shop.ownerPhone || '-'}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="label">Email</div>
+                    <div class="value">${shop.shopEmail || '-'}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="label">Business Type</div>
+                    <div class="value">${shop.businessType || 'Spaza'}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="label">Address</div>
+                    <div class="value">${shop.shopAddress || 'Not provided'}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="label">Menu Items</div>
+                    <div class="value">${shop.menuItems || 10}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="label">Till System</div>
+                    <div class="value">${shop.hasTillSystem ? 'Yes (+R50)' : 'No'}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="label">Monthly Total</div>
+                    <div class="value">R${price.total}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="label">Payment Status</div>
+                    <div class="value"><span class="status-badge status-${shop.paymentStatus || 'not_paid'}">${(shop.paymentStatus || 'Not Paid').replace('_', ' ')}</span></div>
+                </div>
+                <div class="detail-item">
+                    <div class="label">Shop Status</div>
+                    <div class="value"><span class="status-badge status-${shop.shopStatus || 'active'}">${shop.shopStatus || 'Active'}</span></div>
+                </div>
+                <div class="detail-item">
+                    <div class="label">Created Date</div>
+                    <div class="value">${createdDate}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="label">Due Date</div>
+                    <div class="value">${dueDate}</div>
+                </div>
+                <div class="detail-item">
+                    <div class="label">Last Payment</div>
+                    <div class="value">${lastPayment}</div>
+                </div>
+                ${shop.lateFee ? `
+                <div class="detail-item">
+                    <div class="label">Late Fee</div>
+                    <div class="value">R${shop.lateFee}</div>
+                </div>
+                ` : ''}
+            </div>
+        `;
+        
+        document.getElementById('shopDetailModal').classList.add('active');
+    } catch (error) {
+        console.error('Error loading shop details:', error);
+        showAlert('Error loading shop details', 'danger');
+    }
+};
+
+        // Close shop detail modal
+        window.closeShopDetailModal = function() {
+            document.getElementById('shopDetailModal').classList.remove('active');
+            currentShopDetail = null;
+        };
+
+        // Edit shop from detail modal
+        window.editShopFromDetail = function() {
+            if (currentShopDetail) {
+                closeShopDetailModal();
+                editShop(currentShopDetail.id);
+            }
+        };
+
+        // Generate receipt from detail modal
+        window.generateReceiptFromDetail = function() {
+            if (currentShopDetail) {
+                closeShopDetailModal();
+                generateReceipt(currentShopDetail.id);
+            }
+        };
+
+        // Render payments page
+        function renderPaymentsPage() {
+            const tbody = document.getElementById('paymentsTableBody');
+            
+            if (payments.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; padding: 50px;">No payments recorded</td></tr>';
+                return;
+            }
+            
+            let html = '';
+            payments.slice(0, 20).forEach(payment => {
+                const date = payment.date ? new Date(payment.date.seconds * 1000).toLocaleDateString('en-ZA') : 'Unknown';
+                
+                html += `
+                    <tr>
+                        <td>${date}</td>
+                        <td>${payment.shopName || 'Unknown'}</td>
+                        <td>R${payment.amount || 0}</td>
+                        <td><span class="status-badge status-${payment.status || 'paid'}">${payment.status || 'Paid'}</span></td>
+                        <td>${payment.lateFee ? 'R' + payment.lateFee : '-'}</td>
+                        <td>
+                            <button class="action-btn receipt-btn" onclick="viewReceipt('${payment.id}')"><i class="fas fa-eye"></i> View</button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            tbody.innerHTML = html;
+        }
+
+        // Render reports page
+        function renderReportsPage() {
+            const tbody = document.getElementById('reportsTableBody');
+            
+            // Group payments by month
+            const monthlyData = {};
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const currentYear = new Date().getFullYear();
+            
+            // Initialize last 6 months
+            for (let i = 5; i >= 0; i--) {
+                const date = new Date(currentYear, new Date().getMonth() - i, 1);
+                const key = `${date.getFullYear()}-${date.getMonth() + 1}`;
+                monthlyData[key] = {
+                    month: `${months[date.getMonth()]} ${date.getFullYear()}`,
+                    totalShops: 0,
+                    paid: 0,
+                    notPaid: 0,
+                    suspended: 0,
+                    pendingNext: 0,
+                    revenue: 0,
+                    lateFees: 0
+                };
+            }
+            
+            // Count shops by month (based on when they were created)
+            shops.forEach(shop => {
+                if (shop.createdAt) {
+                    const date = new Date(shop.createdAt.seconds * 1000);
+                    const key = `${date.getFullYear()}-${date.getMonth() + 1}`;
+                    if (monthlyData[key]) {
+                        monthlyData[key].totalShops++;
+                        
+                        if (shop.paymentStatus === 'paid') monthlyData[key].paid++;
+                        else if (shop.paymentStatus === 'not_paid') monthlyData[key].notPaid++;
+                        else if (shop.paymentStatus === 'suspended') monthlyData[key].suspended++;
+                        else if (shop.paymentStatus === 'pending_next') monthlyData[key].pendingNext++;
+                    }
+                }
+            });
+            
+            // revenue from payments
+            payments.forEach(payment => {
+                if (payment.date) {
+                    const date = new Date(payment.date.seconds * 1000);
+                    const key = `${date.getFullYear()}-${date.getMonth() + 1}`;
+                    if (monthlyData[key]) {
+                        monthlyData[key].revenue += payment.amount || 0;
+                        monthlyData[key].lateFees += payment.lateFee || 0;
+                    }
+                }
+            });
+            
+            let html = '';
+            Object.values(monthlyData).reverse().forEach(month => {
+                html += `
+                    <tr>
+                        <td>${month.month}</td>
+                        <td>${month.totalShops}</td>
+                        <td>${month.paid}</td>
+                        <td>${month.notPaid}</td>
+                        <td>${month.suspended}</td>
+                        <td>${month.pendingNext}</td>
+                        <td>R${month.revenue}</td>
+                        <td>R${month.lateFees}</td>
+                        <td>
+                            <button class="action-btn invoice-btn" onclick="downloadMonthlyReport('${month.month}')">
+                                <i class="fas fa-download"></i> PDF
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            tbody.innerHTML = html;
+        }
+
+        // Generate next available shop ID
+        function generateNextShopId() {
+            const existingIds = shops.map(shop => shop.shopId).filter(id => id);
+            
+            if (existingIds.length === 0) {
+                return '001';
+            }
+            
+            let maxNum = 0;
+            existingIds.forEach(id => {
+                const num = parseInt(id);
+                if (num > maxNum) maxNum = num;
+            });
+            
+            const nextNum = maxNum + 1;
+            
+            if (nextNum <= 999) {
+                return nextNum.toString().padStart(3, '0');
+            } else {
+                return nextNum.toString();
+            }
+        }
+
+        // Open add shop modal
+        window.openAddShopModal = function() {
+            document.getElementById('modalTitle').textContent = 'Add New Shop';
+            document.getElementById('shopId').value = '';
+            document.getElementById('shopNameInput').value = '';
+            document.getElementById('ownerNameInput').value = '';
+            document.getElementById('ownerPhoneInput').value = '';
+            document.getElementById('shopEmailInput').value = '';
+            document.getElementById('businessTypeInput').value = 'spaza';
+            document.getElementById('shopAddressInput').value = '';
+            document.getElementById('menuItemsInput').value = '10';
+            document.getElementById('hasTillInput').checked = false;
+            document.getElementById('shopStatusInput').value = 'active';
+            
+            // Set today's date as default creation date
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('createdDateInput').value = today;
+            
+            // Generate and display next available shop ID
+            const nextId = generateNextShopId();
+            document.getElementById('generatedShopId').textContent = nextId || '---';
+            
+            // Calculate payment status based on today's date
+            updatePaymentStatusFromDate();
+            calculateTotal();
+            
+            document.getElementById('shopModal').classList.add('active');
+        };
+
+        // Edit shop
+window.editShop = async function(shopId) {
+    try {
+        const shopRef = doc(db, "shops", shopId);
+        const shopDoc = await getDoc(shopRef);
+        const shop = { id: shopDoc.id, ...shopDoc.data() };
+        
+        document.getElementById('modalTitle').textContent = 'Edit Shop';
+        document.getElementById('shopId').value = shop.id;
+        document.getElementById('generatedShopId').textContent = shop.shopId || '---';
+        document.getElementById('shopNameInput').value = shop.shopName || '';
+        document.getElementById('ownerNameInput').value = shop.ownerName || '';
+        document.getElementById('ownerPhoneInput').value = shop.ownerPhone || '';
+        document.getElementById('shopEmailInput').value = shop.shopEmail || '';
+        document.getElementById('businessTypeInput').value = shop.businessType || 'spaza';
+        document.getElementById('shopAddressInput').value = shop.shopAddress || '';
+        document.getElementById('menuItemsInput').value = shop.menuItems || 10;
+        document.getElementById('hasTillInput').checked = shop.hasTillSystem || false;
+        document.getElementById('shopStatusInput').value = shop.shopStatus || 'active';
+        
+        // Set created date 
+        if (shop.createdAt) {
+            const date = new Date(shop.createdAt.seconds * 1000);
+            // Format as YYYY-MM-DD for input[type="date"]
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const formattedDate = `${year}-${month}-${day}`;
+            document.getElementById('createdDateInput').value = formattedDate;
+            console.log('Setting created date to:', formattedDate, 'Original:', date.toString());
+        } else {
+            const today = new Date();
+            const year = today.getFullYear();
+            const month = String(today.getMonth() + 1).padStart(2, '0');
+            const day = String(today.getDate()).padStart(2, '0');
+            document.getElementById('createdDateInput').value = `${year}-${month}-${day}`;
+        }
+        
+        // Set due date
+        if (shop.dueDate) {
+            const date = new Date(shop.dueDate.seconds * 1000);
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const formattedDate = `${year}-${month}-${day}`;
+            document.getElementById('dueDateInput').value = formattedDate;
+            console.log('Setting due date to:', formattedDate, 'Original:', date.toString());
+        }
+        
+        calculateTotal();
+        updatePaymentStatusFromDate();
+        
+        document.getElementById('shopModal').classList.add('active');
+    } catch (error) {
+        console.error('Error loading shop:', error);
+        showAlert('Error loading shop data', 'danger');
+    }
+};
+
+        // Save shop
+        window.saveShop = async function(event) {
+            event.preventDefault();
+            
+            const shopId = document.getElementById('shopId')?.value || '';
+            const shopNameInput = document.getElementById('shopNameInput');
+            const ownerNameInput = document.getElementById('ownerNameInput');
+            const ownerPhoneInput = document.getElementById('ownerPhoneInput');
+            const shopEmailInput = document.getElementById('shopEmailInput');
+            const businessTypeInput = document.getElementById('businessTypeInput');
+            const shopAddressInput = document.getElementById('shopAddressInput');
+            const menuItemsInput = document.getElementById('menuItemsInput');
+            const hasTillInput = document.getElementById('hasTillInput');
+            const paymentStatusInput = document.getElementById('paymentStatusInput');
+            const shopStatusInput = document.getElementById('shopStatusInput');
+            const dueDateInput = document.getElementById('dueDateInput');
+            const createdDateInput = document.getElementById('createdDateInput');
+            const saveBtn = document.getElementById('saveShopBtn');
+            
+            if (!shopNameInput || !ownerNameInput || !ownerPhoneInput || !menuItemsInput) {
+                showAlert('Form elements not found. Please refresh the page.', 'danger');
+                return;
+            }
+            
+            const menuItems = parseInt(menuItemsInput.value) || 10;
+            const hasTill = hasTillInput ? hasTillInput.checked : false;
+            const price = calculatePrice(menuItems, hasTill);
+            
+            const shopData = {
+                shopName: shopNameInput.value || '',
+                ownerName: ownerNameInput.value || '',
+                ownerPhone: ownerPhoneInput.value || '',
+                shopEmail: shopEmailInput ? shopEmailInput.value : '',
+                businessType: businessTypeInput ? businessTypeInput.value : 'spaza',
+                shopAddress: shopAddressInput ? shopAddressInput.value : '',
+                menuItems: menuItems,
+                hasTillSystem: hasTill,
+                monthlyTotal: price.total,
+                paymentStatus: paymentStatusInput ? paymentStatusInput.value : 'not_paid',
+                shopStatus: shopStatusInput ? shopStatusInput.value : 'active',
+                lateFee: 0,
+                updatedAt: Timestamp.now()
+            };
+            
+            if (createdDateInput && createdDateInput.value) {
+                shopData.createdAt = Timestamp.fromDate(new Date(createdDateInput.value));
+            }
+            
+                if (dueDateInput && dueDateInput.value) {
+                    // The dueDateInput.value in YYYY-MM-DD format
+                    const [year, month, day] = dueDateInput.value.split('-').map(Number);
+                    // date at UTC
+                    const dueDate = new Date(Date.UTC(year, month - 1, day, 12, 0, 0));
+                    shopData.dueDate = Timestamp.fromDate(dueDate);
+                    console.log('Saving due date:', dueDateInput.value, '->', dueDate.toISOString());
+                }
+            
+            if (saveBtn) {
+                saveBtn.disabled = true;
+                saveBtn.innerHTML = '<span class="loading-spinner"></span> Saving...';
+            }
+            
+            try {
+                if (shopId) {
+                    await updateDoc(doc(db, "shops", shopId), shopData);
+                    showAlert('Shop updated successfully', 'success');
+                } else {
+                    const newShopId = generateNextShopId();
+                    if (!newShopId) {
+                        showAlert('Error: Maximum number of shops reached (999)', 'danger');
+                        return;
+                    }
+                    
+                    shopData.shopId = newShopId;
+                    await addDoc(collection(db, "shops"), shopData);
+                    showAlert(`Shop added successfully with ID: ${newShopId}`, 'success');
+                }
+                
+                closeShopModal();
+                loadData();
+            } catch (error) {
+                console.error('Error saving shop:', error);
+                showAlert('Error saving shop: ' + error.message, 'danger');
+            } finally {
+                if (saveBtn) {
+                    saveBtn.disabled = false;
+                    saveBtn.innerHTML = 'Save Shop';
+                }
+            }
+        };
+
+        // Delete shop
+        window.deleteShop = async function(shopId) {
+            if (confirm('Are you sure you want to delete this shop? This action cannot be undone.')) {
+                try {
+                    await deleteDoc(doc(db, "shops", shopId));
+                    showAlert('Shop deleted successfully', 'success');
+                    loadData();
+                } catch (error) {
+                    console.error('Error deleting shop:', error);
+                    showAlert('Error deleting shop', 'danger');
+                }
+            }
+        };
+
+        // Close shop modal
+        window.closeShopModal = function() {
+            document.getElementById('shopModal').classList.remove('active');
+        };
+
+        // Filter shops
+        window.filterShops = function() {
+            renderShopsTable();
+        };
+
+        // Generate receipt
+        window.generateReceipt = async function(shopId) {
+            try {
+                const shopRef = doc(db, "shops", shopId);
+                const shopDoc = await getDoc(shopRef);
+                const shop = { id: shopDoc.id, ...shopDoc.data() };
+                
+                const today = new Date();
+                const receiptData = {
+                    shopName: shop.shopName,
+                    ownerName: shop.ownerName,
+                    amount: shop.monthlyTotal || 150,
+                    date: today.toLocaleDateString('en-ZA'),
+                    receiptNumber: `RCP-${today.getFullYear()}${(today.getMonth()+1).toString().padStart(2,'0')}${today.getDate().toString().padStart(2,'0')}-${shop.shopId || 'XXX'}`,
+                    paymentStatus: shop.paymentStatus,
+                    lateFee: shop.lateFee || 0
+                };
+                
+                currentReceiptData = receiptData;
+                showReceiptModal(receiptData);
+            } catch (error) {
+                console.error('Error generating receipt:', error);
+                showAlert('Error generating receipt', 'danger');
+            }
+        };
+
+        // Generate invoice
+        window.generateInvoice = async function(shopId) {
+            try {
+                const shopRef = doc(db, "shops", shopId);
+                const shopDoc = await getDoc(shopRef);
+                const shop = { id: shopDoc.id, ...shopDoc.data() };
+                
+                const today = new Date();
+                const dueDate = shop.dueDate ? new Date(shop.dueDate.seconds * 1000) : new Date(today.getFullYear(), today.getMonth() + 1, 1);
+                
+                const invoiceData = {
+                    shopName: shop.shopName,
+                    shopId: shop.shopId || '---',
+                    ownerName: shop.ownerName,
+                    ownerPhone: shop.ownerPhone,
+                    amount: shop.monthlyTotal || 150,
+                    menuItems: shop.menuItems || 10,
+                    issueDate: today.toLocaleDateString('en-ZA'),
+                    dueDate: dueDate.toLocaleDateString('en-ZA'),
+                    invoiceNumber: `INV-${shop.shopId || 'XXX'}-${today.getFullYear()}${(today.getMonth()+1).toString().padStart(2,'0')}`,
+                    lateFee: shop.lateFee || 0,
+                    paymentStatus: shop.paymentStatus
+                };
+                
+                downloadInvoicePDF(invoiceData);
+            } catch (error) {
+                console.error('Error generating invoice:', error);
+                showAlert('Error generating invoice', 'danger');
+            }
+        };
+
+        // Show receipt modal
+        function showReceiptModal(receiptData) {
+            const content = document.getElementById('receiptContent');
+            content.innerHTML = `
+                <div style="border: 2px dashed #FF7B31; padding: 20px; border-radius: 10px;">
+                    <i class="fas fa-store" style="font-size: 3rem; color: #FF7B31; margin-bottom: 10px;"></i>
+                    <h3 style="color: #2D2D2D; margin-bottom: 5px;">EasyEats</h3>
+                    <p style="color: #666; margin-bottom: 20px;">Payment Receipt</p>
+                    
+                    <div style="text-align: left; margin-bottom: 20px;">
+                        <p><strong>Receipt No:</strong> ${receiptData.receiptNumber}</p>
+                        <p><strong>Date:</strong> ${receiptData.date}</p>
+                        <p><strong>Shop:</strong> ${receiptData.shopName}</p>
+                        <p><strong>Owner:</strong> ${receiptData.ownerName}</p>
+                    </div>
+                    
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+                        <p style="display: flex; justify-content: space-between;">
+                            <span>Monthly Subscription:</span>
+                            <span>R${receiptData.amount}</span>
+                        </p>
+                        ${receiptData.lateFee > 0 ? `
+                        <p style="display: flex; justify-content: space-between; color: #dc3545;">
+                            <span>Late Fee:</span>
+                            <span>R${receiptData.lateFee}</span>
+                        </p>
+                        ` : ''}
+                        <hr style="margin: 10px 0;">
+                        <p style="display: flex; justify-content: space-between; font-weight: bold; font-size: 1.1rem;">
+                            <span>Total Paid:</span>
+                            <span>R${receiptData.amount + receiptData.lateFee}</span>
+                        </p>
+                    </div>
+                    
+                    <div style="color: #28a745;">
+                        <i class="fas fa-check-circle"></i> Payment Complete
+                    </div>
+                </div>
+            `;
+            document.getElementById('receiptModal').classList.add('active');
+        }
+
+        // Close receipt modal
+        window.closeReceiptModal = function() {
+            document.getElementById('receiptModal').classList.remove('active');
+        };
+
+        // Download receipt as PDF
+        window.downloadReceipt = function() {
+            if (!currentReceiptData) return;
+            
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            doc.setFontSize(24);
+            doc.setTextColor(255, 123, 49);
+            doc.setFont('helvetica', 'bold');
+            doc.text('EasyEats', 105, 20, { align: 'center' });
+            
+            doc.setFontSize(16);
+            doc.setTextColor(45, 45, 45);
+            doc.text('Payment Receipt', 105, 30, { align: 'center' });
+            
+            doc.setFontSize(10);
+            doc.setTextColor(100, 100, 100);
+            doc.text(`Receipt No: ${currentReceiptData.receiptNumber}`, 20, 45);
+            doc.text(`Date: ${currentReceiptData.date}`, 20, 52);
+            
+            doc.setFontSize(12);
+            doc.setTextColor(45, 45, 45);
+            doc.text('Shop Details:', 20, 65);
+            doc.setFontSize(10);
+            doc.text(`Shop: ${currentReceiptData.shopName}`, 25, 72);
+            doc.text(`Owner: ${currentReceiptData.ownerName}`, 25, 79);
+            
+            doc.setFontSize(12);
+            doc.text('Payment Details:', 20, 92);
+            
+            let y = 99;
+            doc.setFontSize(10);
+            doc.text(`Monthly Subscription: R${currentReceiptData.amount}`, 25, y);
+            y += 7;
+            
+            if (currentReceiptData.lateFee > 0) {
+                doc.text(`Late Fee: R${currentReceiptData.lateFee}`, 25, y);
+                y += 7;
+            }
+            
+            doc.line(20, y, 190, y);
+            y += 5;
+            doc.setFont('helvetica', 'bold');
+            doc.text(`Total Paid: R${currentReceiptData.amount + currentReceiptData.lateFee}`, 25, y);
+            
+            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(40, 167, 69);
+            doc.text('✓ Payment Complete', 20, 150);
+            
+            doc.save(`${currentReceiptData.receiptNumber}.pdf`);
+        };
+
+        // Send receipt via WhatsApp
+        window.sendReceiptWhatsApp = function() {
+            if (!currentReceiptData) return;
+            
+            const message = `*EasyEats Payment Receipt*
+
+Receipt No: ${currentReceiptData.receiptNumber}
+Date: ${currentReceiptData.date}
+
+*Shop:* ${currentReceiptData.shopName}
+*Owner:* ${currentReceiptData.ownerName}
+
+*Amount:* R${currentReceiptData.amount}
+${currentReceiptData.lateFee > 0 ? `*Late Fee:* R${currentReceiptData.lateFee}` : ''}
+*Total Paid:* R${currentReceiptData.amount + currentReceiptData.lateFee}
+
+Thank you for your payment!`;
+            
+            const encodedMessage = encodeURIComponent(message);
+            const whatsappUrl = `https://wa.me/${settings.whatsappNumber}?text=${encodedMessage}`;
+            window.open(whatsappUrl, '_blank');
+        };
+
+        // Download invoice PDF
+        function downloadInvoicePDF(invoiceData) {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            doc.setFontSize(24);
+            doc.setTextColor(255, 123, 49);
+            doc.setFont('helvetica', 'bold');
+            doc.text('EasyEats', 105, 20, { align: 'center' });
+            
+            doc.setFontSize(16);
+            doc.setTextColor(45, 45, 45);
+            doc.text('Payment Invoice', 105, 30, { align: 'center' });
+            
+            doc.setFontSize(10);
+            doc.setTextColor(100, 100, 100);
+            doc.text(`Invoice No: ${invoiceData.invoiceNumber}`, 20, 45);
+            doc.text(`Issue Date: ${invoiceData.issueDate}`, 20, 52);
+            doc.text(`Due Date: ${invoiceData.dueDate}`, 20, 59);
+            
+            doc.setFontSize(12);
+            doc.setTextColor(45, 45, 45);
+            doc.text('Bill To:', 20, 72);
+            doc.setFontSize(10);
+            doc.text(`${invoiceData.shopName}`, 25, 79);
+            doc.text(`Owner: ${invoiceData.ownerName}`, 25, 86);
+            doc.text(`Phone: ${invoiceData.ownerPhone}`, 25, 93);
+            
+            doc.setFontSize(12);
+            doc.text('Invoice Details:', 20, 106);
+            
+            doc.setFontSize(10);
+            doc.text(`Menu Items: ${invoiceData.menuItems}`, 25, 113);
+            doc.text(`Monthly Subscription: R${invoiceData.amount}`, 25, 120);
+            
+            if (invoiceData.lateFee > 0) {
+                doc.text(`Late Fee: R${invoiceData.lateFee}`, 25, 127);
+                doc.line(20, 132, 190, 132);
+                doc.setFont('helvetica', 'bold');
+                doc.text(`Total Due: R${invoiceData.amount + invoiceData.lateFee}`, 25, 139);
+            } else {
+                doc.line(20, 127, 190, 127);
+                doc.setFont('helvetica', 'bold');
+                doc.text(`Total Due: R${invoiceData.amount}`, 25, 134);
+            }
+            
+            doc.setFont('helvetica', 'normal');
+            doc.setTextColor(255, 123, 49);
+            doc.text('Payment Details:', 20, 160);
+            doc.setTextColor(45, 45, 45);
+            doc.setFontSize(9);
+            doc.text('Bank: 96 Studios', 25, 167);
+            doc.text('Account: 10214743584', 25, 174);
+            doc.text('Branch: 051001', 25, 181);
+            doc.text(`Reference: SHOP-${invoiceData.shopId}`, 25, 188);
+            
+            doc.save(`${invoiceData.invoiceNumber}.pdf`);
+        }
+
+        // Check late payments
+        window.checkLatePayments = async function() {
+            if (confirm('Check for late payments and apply fees to shops that are past their due date?')) {
+                let count = 0;
+                const today = new Date();
+                
+                for (const shop of shops) {
+                    if (shop.paymentStatus !== 'paid' && shop.shopStatus === 'active') {
+                        let dueDate;
+                        if (shop.dueDate) {
+                            dueDate = new Date(shop.dueDate.seconds * 1000);
+                        } else {
+                            dueDate = new Date(today.getFullYear(), today.getMonth(), 1);
+                        }
+                        
+                        if (today > dueDate && shop.paymentStatus === 'not_paid') {
+                            await applyLateFee(shop.id);
+                            count++;
+                        }
+                    }
+                }
+                showAlert(`Applied late fees to ${count} shops`, 'success');
+            }
+        };
+
+        // Apply late fee
+        async function applyLateFee(shopId) {
+            try {
+                const shopRef = doc(db, "shops", shopId);
+                const shopDoc = await getDoc(shopRef);
+                const shop = { id: shopDoc.id, ...shopDoc.data() };
+                
+                if (shop.paymentStatus === 'suspended') {
+                    return;
+                }
+                
+                await updateDoc(shopRef, {
+                    paymentStatus: 'suspended',
+                    lateFee: settings.lateFeeAmount,
+                    updatedAt: Timestamp.now()
+                });
+                
+                await addDoc(collection(db, "payments"), {
+                    shopId: shopId,
+                    shopName: shop.shopName,
+                    amount: 0,
+                    lateFee: settings.lateFeeAmount,
+                    status: 'suspended',
+                    date: Timestamp.now(),
+                    type: 'late_fee',
+                    notes: `Suspended for late payment. R${settings.lateFeeAmount} fee applied.`
+                });
+                
+                showAlert(`Late fee applied to ${shop.shopName}`, 'warning');
+                loadData();
+            } catch (error) {
+                console.error('Error applying late fee:', error);
+                showAlert('Error applying late fee', 'danger');
+            }
+        }
+
+        // Generate all receipts
+        window.generateAllReceipts = function() {
+            const paidShops = shops.filter(shop => shop.paymentStatus === 'paid');
+            if (paidShops.length === 0) {
+                showAlert('No paid shops to generate receipts for', 'warning');
+                return;
+            }
+            
+            generateReceipt(paidShops[0].id);
+            showAlert(`Generating receipt for ${paidShops.length} shops. Downloading first one...`, 'info');
+        };
+
+        // Generate all invoices
+        window.generateAllInvoices = function() {
+            const dueShops = shops.filter(shop => shop.paymentStatus === 'not_paid' || shop.paymentStatus === 'suspended');
+            if (dueShops.length === 0) {
+                showAlert('No due shops to generate invoices for', 'warning');
+                return;
+            }
+            
+            generateInvoice(dueShops[0].id);
+            showAlert(`Generating invoice for ${dueShops.length} shops. Downloading first one...`, 'info');
+        };
+
+        // Export shops to CSV
+        window.exportShopsCSV = function() {
+            let csv = 'Shop ID,Shop Name,Owner,Phone,Email,Menu Items,Till System,Monthly Total,Payment Status,Shop Status,Due Date,Late Fee\n';
+            
+            shops.forEach(shop => {
+                const dueDate = shop.dueDate ? new Date(shop.dueDate.seconds * 1000).toLocaleDateString('en-ZA') : '';
+                
+                csv += `"${shop.shopId || ''}","${shop.shopName || ''}","${shop.ownerName || ''}","${shop.ownerPhone || ''}","${shop.shopEmail || ''}",${shop.menuItems || 10},${shop.hasTillSystem ? 'Yes' : 'No'},${shop.monthlyTotal || 150},"${shop.paymentStatus || 'not_paid'}","${shop.shopStatus || 'active'}","${dueDate}",${shop.lateFee || 0}\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `easyeats_shops_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+        };
+
+        // Export payments to CSV
+        window.exportPaymentsCSV = function() {
+            let csv = 'Date,Shop Name,Amount,Status,Late Fee\n';
+            
+            payments.forEach(payment => {
+                const date = payment.date ? new Date(payment.date.seconds * 1000).toLocaleDateString('en-ZA') : '';
+                csv += `"${date}","${payment.shopName || ''}",${payment.amount || 0},"${payment.status || 'paid'}",${payment.lateFee || 0}\n`;
+            });
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `easyeats_payments_${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+        };
+
+        // Generate monthly report
+        window.generateMonthlyReport = function() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            const today = new Date();
+            const month = today.toLocaleString('default', { month: 'long' });
+            const year = today.getFullYear();
+            
+            doc.setFontSize(24);
+            doc.setTextColor(255, 123, 49);
+            doc.setFont('helvetica', 'bold');
+            doc.text('EasyEats', 105, 20, { align: 'center' });
+            
+            doc.setFontSize(16);
+            doc.setTextColor(45, 45, 45);
+            doc.text(`Monthly Report - ${month} ${year}`, 105, 30, { align: 'center' });
+            
+            doc.setFontSize(12);
+            doc.setTextColor(45, 45, 45);
+            doc.text('Summary', 20, 45);
+            
+            const paidThisMonth = shops.filter(s => s.paymentStatus === 'paid').length;
+            const notPaid = shops.filter(s => s.paymentStatus === 'not_paid').length;
+            const suspended = shops.filter(s => s.paymentStatus === 'suspended').length;
+            const pendingNext = shops.filter(s => s.paymentStatus === 'pending_next').length;
+            
+            let y = 52;
+            doc.setFontSize(10);
+            doc.text(`Total Shops: ${shops.length}`, 25, y);
+            y += 6;
+            doc.text(`Paid This Month: ${paidThisMonth}`, 25, y);
+            y += 6;
+            doc.text(`Not Paid: ${notPaid}`, 25, y);
+            y += 6;
+            doc.text(`Suspended: ${suspended}`, 25, y);
+            y += 6;
+            doc.text(`Pending Next Month: ${pendingNext}`, 25, y);
+            
+            doc.save(`EasyEats_Report_${month}_${year}.pdf`);
+        };
+
+        // Load settings from localStorage
+        function loadSettings() {
+            const saved = localStorage.getItem('easyeats_settings');
+            if (saved) {
+                settings = JSON.parse(saved);
+            }
+        }
+
+        // Load settings to form
+        function loadSettingsToForm() {
+            document.getElementById('paymentDay').value = settings.paymentDay;
+            document.getElementById('lateFeeDay').value = settings.lateFeeDay;
+            document.getElementById('lateFeeAmount').value = settings.lateFeeAmount;
+            document.getElementById('whatsappNumber').value = settings.whatsappNumber;
+        }
+
+        // Save settings
+        window.saveSettings = function() {
+            settings = {
+                paymentDay: parseInt(document.getElementById('paymentDay').value) || 15,
+                lateFeeDay: parseInt(document.getElementById('lateFeeDay').value) || 3,
+                lateFeeAmount: parseInt(document.getElementById('lateFeeAmount').value) || 50,
+                whatsappNumber: document.getElementById('whatsappNumber').value || '27817925033'
+            };
+            
+            localStorage.setItem('easyeats_settings', JSON.stringify(settings));
+            showAlert('Settings saved successfully', 'success');
+        };
+
+        // Show alert
+        function showAlert(message, type) {
+            const alertDiv = document.getElementById('alertMessage');
+            alertDiv.textContent = message;
+            alertDiv.className = `alert alert-${type} show`;
+            
+            setTimeout(() => {
+                alertDiv.classList.remove('show');
+            }, 3000);
+        }
+
+        // Attach login form handler
+        document.getElementById('loginForm').addEventListener('submit', login);
+    </script>
+</body>
+</html>

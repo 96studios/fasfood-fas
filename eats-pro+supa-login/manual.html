@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Shop dashboard manual</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f2f5f9;
+            color: #1e293b;
+            line-height: 1.5;
+            padding: 1rem 0.75rem;  
+        }
+        .manual-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 28px;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .manual-header {
+            background: #FF7B31; 
+            padding: 1.5rem 1.25rem;
+            color: white;
+            border-bottom: 2px solid #e65c00;
+        }
+        .manual-header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;   
+            word-break: break-word;
+        }
+        .manual-header h1 i {
+            background: rgba(255,255,255,0.15);
+            padding: 8px;
+            border-radius: 16px;
+            font-size: 1.6rem;
+        }
+        .manual-header .sub {
+            font-size: 1rem;
+            opacity: 0.9;
+            max-width: 650px;
+        }
+        .manual-header .badge {
+            background: rgba(0,0,0,0.1);
+            padding: 0.3rem 1rem;
+            border-radius: 40px;
+            display: inline-block;
+            margin-top: 1rem;
+            font-weight: 500;
+            font-size: 0.85rem;
+            border: 1px solid rgba(255,255,255,0.2);
+            white-space: nowrap;
+        }
+        @media (max-width: 450px) {
+            .manual-header .badge {
+                white-space: normal;
+            }
+        }
+
+        .step-grid {
+            padding: 1.5rem 1.25rem; 
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+        .step-card {
+            background: #ffffff;
+            border-radius: 24px;
+            border: 2px solid #e9edf3;
+            overflow: hidden;
+            width: 100%;
+        }
+        .step-head {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;          
+            padding: 1.2rem 1.25rem;
+            background: #f8fafd;
+            border-bottom: 2px solid #e2e8f0;
+            flex-wrap: wrap;    
+        }
+        .step-number {
+            background: #FF7B31;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.4rem;
+            flex-shrink: 0;
+            border: 2px solid #fff;
+            outline: 2px solid #FF7B31;
+        }
+        .step-title {
+            font-size: 1.4rem;    
+            font-weight: 700;
+            color: #0f172a;
+            letter-spacing: -0.02em;
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .step-title i {
+            color: #FF7B31;
+            margin-right: 4px;
+            font-size: 1.5rem;
+        }
+        .step-content {
+            padding: 1.5rem 1.25rem;
+        }
+        .step-content p {
+            font-size: 1rem;
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            word-break: break-word;
+        }
+        .step-content ul, .step-content ol {
+            margin-left: 1.2rem;
+            margin-bottom: 1.2rem;
+            color: #334155;
+            padding-right: 0.5rem;
+        }
+        .step-content li {
+            margin-bottom: 0.6rem;
+            font-size: 0.98rem;
+            word-break: break-word;
+        }
+        .step-content li::marker {
+            color: #FF7B31;
+        }
+
+        .tip-box {
+            background: #fff2e5;
+            border-left: 6px solid #FF7B31;
+            padding: 1rem 1.25rem;
+            border-radius: 16px;
+            margin: 1.5rem 0 0.5rem;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            border-top: 1px solid #ffe0cc;
+            border-right: 1px solid #ffe0cc;
+            border-bottom: 1px solid #ffe0cc;
+            flex-wrap: wrap;        /* in case of extreme small width */
+        }
+        .tip-box i {
+            font-size: 1.8rem;
+            color: #FF7B31;
+            flex-shrink: 0;
+        }
+        .tip-box div {
+            min-width: 200px;
+            flex: 1;
+        }
+
+        .step-content img {
+            width: 100%;
+            height: auto;
+            border-radius: 16px;
+            border: 2px solid #e2e8f0;
+            margin: 1.2rem 0;
+            display: block;
+            object-fit: cover;
+            background: #f1f5f9;
+        }
+
+        .mini-table {
+            display: grid;
+            grid-template-columns: minmax(100px, 130px) 1fr;
+            gap: 8px 12px;
+            background: white;
+            padding: 0.75rem;
+            border-radius: 16px;
+            border: 2px solid #e2e8f0;
+            margin: 1rem 0;
+            overflow-x: auto;
+        }
+        .mini-table > div {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #edf2f7;
+            word-break: break-word;
+        }
+        .mini-table > div:nth-last-child(-n+2) {
+            border-bottom: none;
+        }
+
+        .ref-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.2rem;
+            margin: 1.5rem 0;
+        }
+        .ref-card {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 20px;
+            padding: 1.25rem;
+            word-break: break-word;
+        }
+        .ref-card i {
+            font-size: 2rem;
+            color: #FF7B31;
+            margin-bottom: 0.6rem;
+            display: inline-block;
+        }
+        .ref-card h3 {
+            font-size: 1.2rem;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        .ref-card p {
+            font-size: 0.95rem;
+        }
+
+        .footer-manual {
+            background: #0f172a;
+            color: #94a3b8;
+            padding: 1.5rem 1.25rem;
+            text-align: center;
+            font-size: 0.9rem;
+            border-top: 2px solid #1e293b;
+        }
+        hr {
+            border: none;
+            border-top: 3px solid #e9edf3;
+            margin: 1.8rem 0;
+        }
+        .badge-new {
+            background: #22c55e;
+            color: white;
+            border-radius: 30px;
+            padding: 0.2rem 1rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 0.8rem;
+            display: inline-block;
+            border: 1px solid #15803d;
+            white-space: nowrap;
+        }
+
+        code {
+            background: #f1f5f9;
+            padding: 0.2rem 0.4rem;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 420px) {
+            .manual-header h1 {
+                font-size: 1.5rem;
+            }
+            .step-title {
+                font-size: 1.25rem;
+            }
+            .step-title i {
+                font-size: 1.3rem;
+            }
+            .step-number {
+                width: 36px;
+                height: 36px;
+                font-size: 1.2rem;
+            }
+            .tip-box {
+                flex-direction: column;
+                gap: 8px;
+            }
+            .ref-grid {
+                grid-template-columns: 1fr;
+            }
+            .badge-new {
+                margin-left: 0;
+                margin-top: 4px;
+            }
+            .mini-table {
+                grid-template-columns: 1fr;
+                gap: 4px;
+            }
+            .mini-table > div {
+                border-bottom: 1px solid #edf2f7;
+            }
+            .mini-table > div:nth-child(odd) {
+                font-weight: 600;
+                background: #fafcff;
+            }
+        }
+
+        .step-card, .ref-card, .tip-box, .badge, button, .step-head {
+            cursor: default;
+        }
+
+        .manual-container, .step-content, .step-head, .step-grid {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        .fa, .fas, .far {
+            display: inline-block;
+        }
+
+        .help-block {
+            margin-top: 2rem;
+            background: #1e293b;
+            color: white;
+            border-radius: 30px;
+            padding: 1.2rem 1.5rem;
+            text-align: center;
+            border: 2px solid #0f172a;
+            word-break: break-word;
+        }
+        .help-block i {
+            margin-right: 6px;
+        }
+
+        p, li, .sub, .badge, .ref-card p {
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+<div class="manual-container">
+    <div class="manual-header">
+        <h1>
+            <i class="fas fa-store-alt"></i> 
+            Shop dashboard manual
+        </h1>
+        <div class="sub">Step‑by‑step guide for shop owners</div>
+        <div class="badge"><i class="fas-regular fa-clock"></i> full walkthrough · screenshot slots ready</div>
+    </div>
+
+    <div class="step-grid">
+        <!-- ========== STEP 1 ========== -->
+        <div class="step-card">
+            <div class="step-head">
+                <span class="step-number">1</span>
+                <span class="step-title"><i class="fas fa-sign-in-alt"></i> Login & shop selection</span>
+            </div>
+            <div class="step-content">
+                <p><strong>How to enter your admin area:</strong> use the Google account linked to your shop (the one registered as <code>admin_email</code>).</p>
+                <ul>
+                    <li>Open EasyEats customer page → tap profile icon → <strong>“Sign in with Google”</strong>.</li>
+                    <li>If you manage multiple shops, you’ll see a shop selection screen – pick the one you want to manage.</li>
+                    <li>You are automatically taken to your <strong>shop admin dashboard</strong></li>
+                </ul>
+                
+            </div>
+        </div>
+
+        <!-- ========== STEP 2 ========== -->
+        <div class="step-card">
+            <div class="step-head">
+                <span class="step-number">2</span>
+                <span class="step-title"><i class="fas fa-tachometer-alt"></i> Dashboard overview</span>
+            </div>
+            <div class="step-content">
+                <p>The first screen shows key numbers – a real‑time summary of your shop.</p>
+                <div class="mini-table">
+                    <div><strong>Metric</strong></div><div><strong>Description</strong></div>
+                    <div>Registered customers</div><div>Total customers who registered at your shop</div>
+                    <div>Active orders</div><div>Orders in “waiting, preparing, ready”</div>
+                    <div>Total orders (period)</div><div>Orders in selected time range</div>
+                    <div>Total revenue</div><div>Sum of completed orders (excl. cancelled)</div>
+                    <div>Top selling item</div><div>Most popular menu item</div>
+                </div>
+                <p>👉 Use the <strong>date filter</strong> (today / week / month / custom) to change the period. Click <i class="fas fa-sync-alt"></i> <strong>Refresh</strong> to update.</p>
+                <img src="1.png" alt="Dashboard with stats cards and date filter" style="width:100%; border-radius:16px; border:2px solid #e2e8f0; margin:1.5rem 0;" loading="lazy">
+            </div>
+        </div>
+
+        <!-- ========== STEP 3 ========== -->
+        <div class="step-card">
+            <div class="step-head">
+                <span class="step-number">3</span>
+                <span class="step-title"><i class="fas fa-shopping-cart"></i> Order management</span>
+            </div>
+            <div class="step-content">
+                <p>From the sidebar choose <strong>Order Management</strong> – your live order queue.</p>
+                <ol>
+                    <li><strong>Filter</strong> orders (all, active, waiting, preparing, ready, completed, scheduled).</li>
+                    <li>Each order card shows: order number (<code>A‑0042</code>), customer, items, total, collection method.</li>
+                    <li><strong>Change status</strong> with the dropdown: waiting → preparing → ready → completed.</li>
+                    <li>Click <strong>“View”</strong> for full details – including customer phone (toggle button).</li>
+                </ol>
+                <div class="tip-box">
+                    <i class="fas fa-bell"></i>
+                    <div><strong>New order alert:</strong> you’ll hear a sound and see a pop‑up. Click it to jump to orders.</div>
+                </div>
+                <img src="2.png" alt="Order management list with status dropdowns" style="width:100%; border-radius:16px; border:2px solid #e2e8f0; margin:1.5rem 0;" loading="lazy">
+            </div>
+        </div>
+
+        <!-- ========== STEP 4 ========== -->
+        <div class="step-card">
+            <div class="step-head">
+                <span class="step-number">4</span>
+                <span class="step-title"><i class="fas fa-cash-register"></i> Walk‑in orders (offline)</span>
+            </div>
+            <div class="step-content">
+                <p>Take orders directly from customers who visit your shop.</p>
+                <ul>
+                    <li>Click <strong>“Add Walk‑in Order”</strong> (top‑right of order management).</li>
+                    <li>Enter customer name, add items from your menu, set quantities.</li>
+                    <li>Choose pickup and payment method (cash / bank card).</li>
+                    <li>Click <strong>“Create Order”</strong> – it appears in the list like any online order.</li>
+                </ul>
+                 </div>
+        </div>
+
+        <!-- ========== STEP 5 ========== -->
+        <div class="step-card">
+            <div class="step-head">
+                <span class="step-number">5</span>
+                <span class="step-title"><i class="fas fa-users"></i> Customer management</span>
+            </div>
+            <div class="step-content">
+                <p>Register customers so they can see your menu and order online.</p>
+                <ol>
+                    <li>Go to <strong>Customer Management</strong> (sidebar).</li>
+                    <li>Enter the customer’s email (they must have an EasyEats account).</li>
+                    <li>Click <strong>“Register Customer”</strong> – they’ll now see your shop in their app.</li>
+                    <li>The list shows all registered customers. You can <strong>remove</strong> them anytime.</li>
+                </ol>
+                <img src="3.png" alt="Customer list and registration form" style="width:100%; border-radius:16px; border:2px solid #e2e8f0; margin:1.5rem 0;" loading="lazy">
+            </div>
+        </div>
+
+        <!-- ========== STEP 6 ========== -->
+        <div class="step-card">
+            <div class="step-head">
+                <span class="step-number">6</span>
+                <span class="step-title"><i class="fas fa-clock"></i> Working hours & temporary closed</span>
+            </div>
+            <div class="step-content">
+                <p>Define when your shop is open – customers see a “closed” message outside those hours.</p>
+                <ul>
+                    <li>For each day set open/close times. Check <strong>“Closed”</strong> for day off.</li>
+                    <li><strong>Temporarily closed:</strong> toggle this on to instantly show “temporarily closed” (working hours are disabled but saved).</li>
+                    <li>Click <strong>“Save Working Hours & Settings”</strong>.</li>
+                </ul>
+                <img src="4.png" alt="Working hours table with temporary closed toggle" style="width:100%; border-radius:16px; border:2px solid #e2e8f0; margin:1.5rem 0;" loading="lazy">
+            </div>
+        </div>
+
+        <!-- ========== STEP 7 ========== -->
+        <div class="step-card">
+            <div class="step-head">
+                <span class="step-number">7</span>
+                <span class="step-title"><i class="fas fa-cog"></i> Shop settings – delivery & payment</span>
+            </div>
+            <div class="step-content">
+                <p>Under <strong>Shop Settings</strong> you can update:</p>
+                <ul>
+                    <li>Phone number, address (displayed to customers).</li>
+                    <li><strong>Delivery service:</strong> enable/disable, and set delivery charge (within 2km).</li>
+                    <li><strong>Card payments:</strong> enable/disable bank card option (cash always available).</li>
+                </ul>
+                <p>After changes, hit <i class="fas fa-save"></i> <strong>Update Shop Settings</strong>.</p>
+                <img src="5.png" alt="Shop settings page with delivery options" style="width:100%; border-radius:16px; border:2px solid #e2e8f0; margin:1.5rem 0;" loading="lazy">
+            </div>
+        </div>
+
+        <!-- ========== STEP 8 ========== -->
+        <div class="step-card">
+            <div class="step-head">
+                <span class="step-number">8</span>
+                <span class="step-title"><i class="fas fa-bell"></i> Notifications (reminders)</span>
+            </div>
+            <div class="step-content">
+                <p>System reminders from developer appear here – e.g. payment due, maintenance.</p>
+                <ul>
+                    <li>Red badge on the bell icon shows unread count.</li>
+                    <li>Open <strong>Notifications</strong> to read; mark as read individually.</li>
+                    <li>Notifications older than 30 days auto‑delete.</li>
+                </ul>
+                <!-- screenshot placeholder -->
+                <img src="6.png" alt="Notifications list with unread items" style="width:100%; border-radius:16px; border:2px solid #e2e8f0; margin:1.5rem 0;" loading="lazy">
+            </div>
+        </div>
+
+        <!-- ========== STEP 9 ========== -->
+        <div class="step-card">
+            <div class="step-head">
+                <span class="step-number">9</span>
+                <span class="step-title"><i class="fas fa-ad"></i> Advertisements (view only)</span>
+            </div>
+            <div class="step-content">
+                <p>As a shop admin you can see active advertisements that will be shown to your customers.</p>
+                <ul>
+                    <li>Each advert shows title, duration, delay, and target (all shops or your shop).</li>
+                    <li>You cannot create/edit adverts – contact developer for promotions.</li>
+                </ul>
+                <img src="7.png" alt="Advertisements list for shop" style="width:100%; border-radius:16px; border:2px solid #e2e8f0; margin:1.5rem 0;" loading="lazy">
+            </div>
+        </div>
+
+        <!-- ========== STEP 10 ========== -->
+        <div class="step-card">
+            <div class="step-head">
+                <span class="step-number">10</span>
+                <span class="step-title"><i class="fas fa-exchange-alt"></i> Switch shop / logout / user view</span>
+            </div>
+            <div class="step-content">
+                <p>If you manage multiple shops:</p>
+                <ul>
+                    <li>Go to <strong>Profile</strong> (bottom navigation). In “Switch Shop”, click another shop to change context.</li>
+                    <li><strong>User View</strong> (top‑right) lets you see your shop as a customer – handy for testing.</li>
+                    <li><strong>Logout</strong> ends your session.</li>
+                </ul>
+                <div class="tip-box">
+                    <i class="fas fa-undo-alt"></i>
+                    <div><strong>User view</strong> is safe – you can browse the menu and cart without affecting live data.</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div style="padding: 0 1.5rem 2rem;">
+        <hr>
+        <h2 style="font-size: 1.6rem; margin-bottom: 1.2rem;">Quick glance</h2>
+        <div class="ref-grid">
+            <div class="ref-card">
+                <i class="fas fa-check-circle"></i>
+                <h3>Order status flow</h3>
+                <p>waiting → preparing → ready → completed. You can cancel anytime.</p>
+            </div>
+            <div class="ref-card">
+                <i class="fas fa-truck"></i>
+                <h3>Delivery charge</h3>
+                <p>Enabled in Settings. Customer pays extra if they choose delivery.</p>
+            </div>
+            <div class="ref-card">
+                <i class="fas fa-clock"></i>
+                <h3>Scheduled orders</h3>
+                <p>Orders placed for later appear with icon. Minimum 3h ahead.</p>
+            </div>
+            <div class="ref-card">
+                <i class="fas fa-phone-alt"></i>
+                <h3>Customer contact</h3>
+                <p>In order details, click “show phone” to see number (if provided).</p>
+            </div>
+        </div>
+        <div class="help-block">
+            <i class="fas fa-headset"></i> Need help? <strong>96 Studios</strong> · support@96studios.co.za · +81 792 5033
+        </div>
+    </div>
+
+    <div class="footer-manual">
+        EasyEats shop manual · © 2025 96 Studios
+    </div>
+</div>
+</body>
+</html>

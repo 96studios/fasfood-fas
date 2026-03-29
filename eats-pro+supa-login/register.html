@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>EasyEats - Village Partner Registration</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- jsPDF library for PDF generation -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            overflow-x: hidden;
+            width: 100%;
+        }
+
+        .registration-container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+            overflow-x: hidden;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            margin-top: 30px;
+            padding: 0 10px;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 800;
+            color: #FF7B31;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+            color: #FFAA53;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            color: #2D2D2D;
+            margin-bottom: 8px;
+            word-wrap: break-word;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1rem;
+            word-wrap: break-word;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            width: 100%;
+        }
+
+        .info-section {
+            background: #1e1e2f;
+            padding: 30px;
+            color: white;
+            height: 100%;
+            word-wrap: break-word;
+        }
+
+        .info-section h2 {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+            word-wrap: break-word;
+        }
+
+        .info-section h3 {
+            font-size: 1.2rem;
+            margin: 25px 0 15px;
+            word-wrap: break-word;
+        }
+
+        .features-list {
+            list-style: none;
+            margin: 20px 0;
+        }
+
+        .features-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 15px;
+            font-size: 1rem;
+            word-wrap: break-word;
+        }
+
+        .features-list li i {
+            width: 24px;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+            text-align: center;
+            margin-top: 2px;
+        }
+
+        .features-list li span {
+            flex: 1;
+            line-height: 1.4;
+        }
+
+        .pricing-card {
+            background: rgba(255,255,255,0.15);
+            border-radius: 12px;
+            padding: 20px;
+            margin: 25px 0;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+            word-wrap: break-word;
+        }
+
+        .price {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 5px;
+            word-wrap: break-word;
+            line-height: 1.2;
+        }
+
+        .price small {
+            font-size: 0.9rem;
+            font-weight: normal;
+            opacity: 0.9;
+        }
+
+        .price-period {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin-bottom: 15px;
+        }
+
+        .pricing-card p {
+            display: flex;
+            gap: 10px;
+            margin: 8px 0;
+            align-items: flex-start;
+        }
+
+        .pricing-card p i {
+            margin-top: 3px;
+            flex-shrink: 0;
+            width: 18px;
+            text-align: center;
+        }
+
+        .addon-price {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .addon-price:last-child {
+            border-bottom: none;
+        }
+
+        .addon-name {
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .addon-cost {
+            font-size: 1.2rem;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .register-btn {
+            background: white;
+            color: #FF7B31;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s;
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* Animation GIF Container - Square */
+        .animation-container {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            margin-top: 25px;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .animation-gif {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        /* Fallback for missing GIF */
+        .animation-fallback {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(45deg, #FF7B31, #FFAA53);
+            color: white;
+            font-size: 1.2rem;
+            text-align: center;
+            padding: 20px;
+        }
+
+        /* Manual Link Style */
+        .manual-link {
+            text-align: right;
+            margin-top: 8px;
+            margin-bottom: 5px;
+        }
+        
+        .manual-link a {
+            color: white;
+            text-decoration: underline;
+            font-size: 0.95rem;
+            opacity: 0.9;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            transition: opacity 0.3s;
+        }
+        
+        .manual-link a:hover {
+            opacity: 1;
+        }
+        
+        .manual-link i {
+            font-size: 0.9rem;
+        }
+
+        /* Advert Note Style */
+        .advert-note {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 12px 15px;
+            margin: 20px 0 10px;
+            border-left: 4px solid #FFD700;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        
+        .advert-note i {
+            color: #FFD700;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        
+        .advert-note strong {
+            color: white;
+        }
+        
+        .advert-note span {
+            color: white;
+            opacity: 0.95;
+            line-height: 1.4;
+        }
+        
+        .advert-price {
+            font-weight: 700;
+            color: #FFD700;
+        }
+
+        .form-section {
+            padding: 30px;
+            overflow-x: hidden;
+        }
+
+        .form-section h2 {
+            color: #2D2D2D;
+            margin-bottom: 25px;
+            font-size: 1.6rem;
+            word-wrap: break-word;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+            width: 100%;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            width: 100%;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #2D2D2D;
+            font-size: 0.95rem;
+            word-wrap: break-word;
+        }
+
+        .optional-label {
+            font-weight: normal;
+            color: #666;
+            font-size: 0.85rem;
+            margin-left: 5px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            max-width: 100%;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        .btn-pdf {
+            background: #FF7B31;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            margin-bottom: 25px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .btn-submit {
+            background: #25D366;
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            width: 100%;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .billing-info {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            word-wrap: break-word;
+        }
+
+        .billing-method {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 12px;
+            border: 1px solid #e1e5e9;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            word-wrap: break-word;
+        }
+
+        .billing-method i {
+            font-size: 1.2rem;
+            color: #FF7B31;
+            flex-shrink: 0;
+            width: 24px;
+            text-align: center;
+            margin-top: 2px;
+        }
+
+        .billing-method span {
+            flex: 1;
+            word-wrap: break-word;
+            line-height: 1.4;
+        }
+
+        /* Menu Items Counter */
+        .menu-counter {
+            background: white;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            width: 100%;
+        }
+
+        .menu-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .menu-header i {
+            font-size: 1.5rem;
+            color: #FF7B31;
+            width: 32px;
+            text-align: center;
+        }
+
+        .menu-header h3 {
+            font-size: 1.2rem;
+            color: #2D2D2D;
+            margin: 0;
+            flex: 1;
+        }
+
+        .counter-control {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #f8f9fa;
+            border-radius: 50px;
+            padding: 5px;
+            margin: 15px 0;
+        }
+
+        .counter-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            background: #FF7B31;
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .counter-btn:hover {
+            background: #e05d1e;
+        }
+
+        .counter-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .counter-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #2D2D2D;
+            min-width: 60px;
+            text-align: center;
+        }
+
+        .menu-details {
+            display: flex;
+            justify-content: space-between;
+            color: #666;
+            font-size: 0.95rem;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px dashed #e1e5e9;
+        }
+
+        .menu-calculation {
+            background: #e7f3ff;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 10px 0;
+            font-size: 0.95rem;
+        }
+
+        .menu-calculation p {
+            display: flex;
+            justify-content: space-between;
+            margin: 5px 0;
+        }
+
+        .highlight {
+            color: #FF7B31;
+            font-weight: 700;
+        }
+
+        /* Till Management System */
+        .addon-option {
+            background: white;
+            border: 2px solid #e1e5e9;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            transition: all 0.3s;
+            cursor: pointer;
+            width: 100%;
+            word-wrap: break-word;
+        }
+
+        .addon-option:hover {
+            border-color: #FF7B31;
+        }
+
+        .addon-option.selected {
+            border-color: #FF7B31;
+            background: #fff8f0;
+        }
+
+        .addon-header {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            margin-bottom: 15px;
+            width: 100%;
+        }
+
+        .addon-header input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .addon-header h3 {
+            font-size: 1.2rem;
+            color: #2D2D2D;
+            margin: 0;
+            flex: 1;
+            word-wrap: break-word;
+            line-height: 1.3;
+            font-weight: 600;
+        }
+
+        .addon-price-tag {
+            font-weight: 700;
+            color: #FF7B31;
+            font-size: 1.2rem;
+            white-space: nowrap;
+            flex-shrink: 0;
+            margin-left: auto;
+            background: rgba(255,123,49,0.1);
+            padding: 4px 10px;
+            border-radius: 20px;
+        }
+
+        .addon-features {
+            margin-left: 32px;
+            list-style: none;
+        }
+
+        .addon-features li {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 12px;
+            color: #666;
+            font-size: 0.95rem;
+            word-wrap: break-word;
+            line-height: 1.4;
+        }
+
+        .addon-features li i {
+            color: #4CAF50;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+            width: 18px;
+            text-align: center;
+            margin-top: 3px;
+        }
+
+        .addon-features li span {
+            flex: 1;
+        }
+
+        .total-calculation {
+            background: #e7f3ff;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin: 15px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: bold;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .total-amount {
+            font-size: 2rem;
+            color: #FF7B31;
+            font-weight: 800;
+        }
+
+        .terms {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 20px;
+            text-align: center;
+            word-wrap: break-word;
+            line-height: 1.5;
+        }
+
+        .terms a {
+            color: #FF7B31;
+            text-decoration: none;
+        }
+
+        .disclaimer-box {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 20px 0;
+            font-size: 0.95rem;
+            color: #856404;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            word-wrap: break-word;
+        }
+
+        .disclaimer-box i {
+            font-size: 1.2rem;
+            color: #856404;
+            flex-shrink: 0;
+            width: 24px;
+            text-align: center;
+            margin-top: 2px;
+        }
+
+        .disclaimer-box div {
+            flex: 1;
+        }
+
+        .disclaimer-box ul {
+            margin: 8px 0 0 20px;
+            color: #856404;
+            font-size: 0.9rem;
+        }
+
+        .disclaimer-box li {
+            margin-bottom: 4px;
+            line-height: 1.4;
+        }
+
+        /* Agreement Checkboxes */
+        .form-group label[style*="display: flex"] {
+            gap: 12px;
+            line-height: 1.5;
+            font-weight: normal;
+            cursor: pointer;
+            align-items: flex-start;
+        }
+
+        .form-group label[style*="display: flex"] input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .form-group label[style*="display: flex"] span {
+            flex: 1;
+            font-size: 0.95rem;
+        }
+
+        /* Village Badge */
+        .village-badge {
+            background: #f08923;
+            border-radius: 50px;
+            padding: 5px 15px;
+            display: inline-block;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+        }
+
+        .village-badge i {
+            margin-right: 5px;
+        }
+
+        /* Mobile Responsive Styles */
+        @media (max-width: 768px) {
+            body {
+                padding: 5px;
+            }
+
+            .header {
+                margin-bottom: 30px;
+                margin-top: 30px;
+            }
+
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 15px;
+                border-radius: 15px;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .info-section {
+                padding: 25px 20px;
+            }
+
+            .form-section {
+                padding: 25px 20px;
+            }
+
+            .header h1 {
+                font-size: 1.6rem;
+            }
+
+            .logo {
+                font-size: 1.8rem;
+            }
+
+            .price {
+                font-size: 2.2rem;
+            }
+
+            .counter-value {
+                font-size: 1.5rem;
+            }
+
+            .counter-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 1.3rem;
+            }
+
+            .total-amount {
+                font-size: 1.8rem;
+            }
+        }
+
+        /* Extra small devices */
+        @media (max-width: 480px) {
+            body {
+                padding: 3px;
+            }
+
+            .info-section {
+                padding: 20px 15px;
+            }
+
+            .form-section {
+                padding: 20px 15px;
+            }
+
+            .info-section h2 {
+                font-size: 1.5rem;
+            }
+
+            .features-list li {
+                font-size: 0.9rem;
+            }
+
+            .price {
+                font-size: 2rem;
+            }
+
+            .counter-control {
+                padding: 3px;
+            }
+
+            .counter-btn {
+                width: 36px;
+                height: 36px;
+                font-size: 1.2rem;
+            }
+
+            .counter-value {
+                font-size: 1.3rem;
+                min-width: 50px;
+            }
+
+            .addon-header {
+                flex-wrap: wrap;
+            }
+
+            .addon-header h3 {
+                font-size: 1.1rem;
+            }
+
+            .addon-price-tag {
+                font-size: 1.1rem;
+            }
+
+            .addon-features {
+                margin-left: 0;
+            }
+
+            .total-amount {
+                font-size: 1.6rem;
+            }
+        }
+
+        /* Small phones */
+        @media (max-width: 360px) {
+            .counter-control {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 10px;
+            }
+
+            .counter-btn {
+                width: 44px;
+                height: 44px;
+            }
+
+            .counter-value {
+                order: -1;
+                width: 100%;
+            }
+        }
+
+        /* Ensure all content stays within viewport */
+        img, table, iframe, video, pre, code {
+            max-width: 100%;
+            height: auto;
+        }
+
+        /* Fix for long words/URLs */
+        * {
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+    </style>
+</head>
+<body>
+    <div class="registration-container">
+        <div class="header">
+            <div class="logo">
+                <i class="fas fa-store"></i>
+                EasyEats
+            </div>
+            <h1>Village Partner Registration</h1>
+            <p>Despecially for small businesses in villages and developing areas</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Left Side - Info Section -->
+            <div class="info-section">
+                <div class="village-badge">
+                    <i class="fas fa-home"></i> Village Pricing
+                </div>
+                
+                <h2>Why Partner With EasyEats?</h2>
+                
+                <ul class="features-list">
+                    <li>
+                        <i class="fas fa-hand-holding-heart"></i>
+                        <span>Pricing designed for small village businesses</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-chart-line"></i>
+                        <span>Reach customers beyond your immediate area</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-clock"></i>
+                        <span>You control when you're open - no pressure</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-mobile-alt"></i>
+                        <span>Simple dashboard works on any phone</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-headset"></i>
+                        <span>WhatsApp support in plain language</span>
+                    </li>
+                    <li>
+                        <i class="fas fa-wallet"></i>
+                        <span>No commission - just one low monthly fee</span>
+                    </li>
+                </ul>
+
+                <h3>Pay-As-You-Grow Pricing</h3>
+                <div class="pricing-card">
+                    <div style="margin-bottom: 20px;">
+                        <p>
+                            <i class="fas fa-check"></i> <strong>Menu items:</strong> R15 per item
+                        </p>
+                        <p>
+                            <i class="fas fa-check"></i> <strong>First 10 items:</strong> R150
+                        </p>
+                        <p>
+                            <i class="fas fa-check"></i> <strong>Extra items:</strong> R15 each
+                        </p>
+                        <p>
+                            <i class="fas fa-check"></i> <strong>Till system:</strong> R50 flat
+                        </p>
+                    </div>
+                    
+                    <div style="background: rgba(255,255,255,0.2); border-radius: 8px; padding: 15px; text-align: center;">
+                        <span style="font-size: 1rem; opacity: 0.9;">Most village shops pay</span>
+                        <div style="font-size: 2.2rem; font-weight: 800; line-height: 1.2;">R200<span style="font-size: 1rem; font-weight: normal;">/month</span></div>
+                        <span style="font-size: 0.9rem; opacity: 0.9;">(10 items + till system)</span>
+                    </div>
+                </div>
+
+                <h3>Simple & Transparent</h3>
+                <div class="pricing-card">
+                    <div class="addon-price">
+                        <span class="addon-name"><i class="fas fa-utensils"></i> Menu items</span>
+                        <span class="addon-cost">R15 each</span>
+                    </div>
+                    <div class="addon-price">
+                        <span class="addon-name"><i class="fas fa-cash-register"></i> Till system</span>
+                        <span class="addon-cost">R50 flat</span>
+                    </div>
+                    <p style="margin-top: 15px; font-size: 0.9rem; opacity: 0.9;">
+                        No surprises. You only pay for what you actually use.
+                    </p>
+                </div>
+
+                <!-- Already partnered with us container -->
+                <div style="background: rgba(0,0,0,0.1); border-radius: 10px; padding: 20px; margin-top: 25px;">
+                    <h4 style="margin-bottom: 10px;">Already partnered with us?</h4>
+                    <p style="margin-bottom: 15px;">Log in to your shop dashboard to manage your business.</p>
+                    <a href="#" style="color: white; text-decoration: underline;">Shop Admin Login →</a>
+                </div>
+
+                <!-- Animation GIF Container - Square -->
+                <div class="animation-container">
+                    <img src="/load.gif" alt="Animation" class="animation-gif" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                    <div class="animation-fallback" style="display: none;">
+                        <div>
+                            <i class="fas fa-play-circle" style="font-size: 3rem; margin-bottom: 10px;"></i>
+                            <p>EasyEats<br>For Village Businesses</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Manual Link - Below GIF Container -->
+                <div class="manual-link">
+                    <a href="manual.html" target="_blank"><i class="fas fa-book-open"></i> How it works? see manual</a>
+                </div>
+                
+                <!-- Shops Advert Cost Note - Informational Only, Not Added to Total -->
+                <div class="advert-note">
+                    <i class="fas fa-bullhorn"></i>
+                    <span><strong>Shops Advert Cost:</strong> <span class="advert-price">R40 PER Advert</span> — This is optional advertising, not included in your monthly pricing total above.</span>
+                </div>
+            </div>
+
+            <!-- Right Side - Registration Form -->
+            <div class="form-section">
+                <h2>Register Your Shop</h2>
+                
+                <!-- PDF Download Button -->
+                <button class="btn-pdf" id="download-pdf-btn">
+                    <i class="fas fa-file-pdf"></i>
+                    Download Rules & Regulations
+                </button>
+                
+                <form id="registration-form">
+                    <!-- Shop Details -->
+                    <div class="form-group">
+                        <label for="shop-name">Shop Name *</label>
+                        <input type="text" id="shop-name" placeholder="e.g., Mama's Kitchen, Spaza Shop" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="business-reg">Business Registration Number <span class="optional-label">(Optional - not required for spaza shops)</span></label>
+                        <input type="text" id="business-reg" placeholder="Leave blank if not registered">
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="shop-phone">Phone Number *</label>
+                            <input type="tel" id="shop-phone" placeholder="e.g., 071 234 5678" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="shop-email">Email Address <span class="optional-label">(Optional)</span></label>
+                            <input type="email" id="shop-email" placeholder="if you have email">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="shop-address">Physical Address *</label>
+                        <textarea id="shop-address" rows="3" placeholder="Village name, landmark, description" required></textarea>
+                    </div>
+                    
+                    <!-- Owner Details -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="owner-name">Owner's Full Name *</label>
+                            <input type="text" id="owner-name" placeholder="Your name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="owner-phone">Owner's WhatsApp Number *</label>
+                            <input type="tel" id="owner-phone" placeholder="e.g., 071 234 5678" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="business-type">Business Type *</label>
+                        <select id="business-type" required>
+                            <option value="">Select business type</option>
+                            <option value="spaza">Spaza Shop</option>
+                            <option value="takeaway">Takeaway / Fastfood</option>
+                            <option value="tuckshop">Tuckshop</option>
+                            <option value="restaurant">Small Restaurant</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Menu Items Counter -->
+                    <div class="menu-counter">
+                        <div class="menu-header">
+                            <i class="fas fa-utensils"></i>
+                            <h3>How many menu items do you sell?</h3>
+                        </div>
+                        
+                        <div class="counter-control">
+                            <button type="button" class="counter-btn" id="decrease-menu" onclick="changeMenuCount(-1)">−</button>
+                            <span class="counter-value" id="menu-count">10</span>
+                            <button type="button" class="counter-btn" id="increase-menu" onclick="changeMenuCount(1)">+</button>
+                        </div>
+                        
+                        <div class="menu-details">
+                            <span>First 10 items included in base</span>
+                            <span>Extra items: R15 each</span>
+                        </div>
+                        
+                        <div class="menu-calculation" id="menu-calculation">
+                            <p>
+                                <span>Base (10 items):</span>
+                                <span>R150</span>
+                            </p>
+                            <p id="extra-items-row" style="display: none;">
+                                <span id="extra-count-text">Extra items (0):</span>
+                                <span id="extra-cost">R0</span>
+                            </p>
+                        </div>
+                        
+                        <!-- Hidden input to store menu count for form submission -->
+                        <input type="hidden" id="menu-count-input" name="menu-count" value="10">
+                    </div>
+                    
+                    <!-- Till Management System Add-On -->
+                    <div class="addon-option" id="till-addon">
+                        <div class="addon-header">
+                            <input type="checkbox" id="till-system" name="till-system">
+                            <h3>Till Management System</h3>
+                            <span class="addon-price-tag">+R50/mo</span>
+                        </div>
+                        
+                        <ul class="addon-features">
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                <span>Simple point-of-sale for in-store sales</span>
+                            </li>
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                <span>Track orders - see when food is ready</span>
+                            </li>
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                <span>Customers can see "Preparing" and "Ready" status</span>
+                            </li>
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                <span>Works with online orders - everything in one place</span>
+                            </li>
+                            <li>
+                                <i class="fas fa-check-circle"></i>
+                                <span>No complicated training needed</span>
+                            </li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Total Calculation -->
+                    <div class="total-calculation" id="total-calculation">
+                        <span>Monthly Total:</span>
+                        <span class="total-amount" id="monthly-total">R200</span>
+                    </div>
+                    
+                    <!-- Billing Information -->
+                    <div class="billing-info">
+                        <h3 style="margin-bottom: 15px; color: #2D2D2D;">Your Bill Breakdown</h3>
+                        
+                        <div class="billing-method">
+                            <i class="fas fa-utensils"></i>
+                            <span><strong>Menu items:</strong> <span id="billing-menu">10 items (R150)</span></span>
+                        </div>
+                        
+                        <div class="billing-method" id="till-billing" style="display: none;">
+                            <i class="fas fa-cash-register"></i>
+                            <span><strong>Till System:</strong> R50/month</span>
+                        </div>
+                        
+                        <div class="disclaimer-box">
+                            <i class="fas fa-info-circle"></i>
+                            <div>
+                                <strong>No payment needed now</strong>
+                                <p style="margin: 5px 0 0 0; color: #856404;">We'll send you an invoice via WhatsApp after approval. Pay via Bank or Ozow.</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Important Disclaimer -->
+                    <div class="disclaimer-box">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div>
+                            <strong>Important: EasyEats is just the platform</strong>
+                            <p style="margin: 5px 0 0 0; color: #856404; line-height: 1.5;">We connect you with customers. You are responsible for:</p>
+                            <ul>
+                                <li>Food quality and preparation</li>
+                                <li>Customer service and complaints</li>
+                                <li>Any disputes with customers</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <!-- Agreement Checkboxes -->
+                    <div class="form-group">
+                        <label style="display: flex; align-items: flex-start; gap: 12px; font-weight: normal; cursor: pointer; line-height: 1.5;">
+                            <input type="checkbox" id="terms-agree" required style="width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0;">
+                            <span>I agree to the <a href="#" style="color: #FF7B31; text-decoration: none;">Terms of Service</a></span>
+                        </label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label style="display: flex; align-items: flex-start; gap: 12px; font-weight: normal; cursor: pointer; line-height: 1.5;">
+                            <input type="checkbox" id="rules-agree" required style="width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0;">
+                            <span>I have read and agree to the <a href="#" style="color: #FF7B31; text-decoration: none;">Rules & Regulations</a></span>
+                        </label>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label style="display: flex; align-items: flex-start; gap: 12px; font-weight: normal; cursor: pointer; line-height: 1.5;">
+                            <input type="checkbox" id="disclaimer-agree" required style="width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0;">
+                            <span>I understand EasyEats is not responsible for shop-customer disputes</span>
+                        </label>
+                    </div>
+                    
+                    <!-- Submit Button -->
+                    <button type="submit" class="btn-submit" id="submit-btn">
+                        <i class="fab fa-whatsapp"></i>
+                        Submit via WhatsApp
+                    </button>
+                    
+                    <div class="terms">
+                        By submitting, you agree to month-to-month subscription. Cancel anytime. 
+                        First month billed after approval.
+                    </div>
+                    <div class="terms" style="margin-top: 30px;">
+                       By 96 Studios
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let menuCount = 10;
+        const BASE_ITEMS = 10;
+        const PRICE_PER_ITEM = 15;
+        const TILL_PRICE = 50;
+
+        // menu count
+        window.changeMenuCount = function(delta) {
+            const newCount = menuCount + delta;
+            if (newCount >= 5 && newCount <= 50) {
+                menuCount = newCount;
+                document.getElementById('menu-count').textContent = menuCount;
+                document.getElementById('menu-count-input').value = menuCount;
+                updateMenuDisplay();
+                calculateMonthlyTotal();
+            }
+        };
+
+        // menu display based on count
+        function updateMenuDisplay() {
+            const extraItems = Math.max(0, menuCount - BASE_ITEMS);
+            const baseCost = BASE_ITEMS * PRICE_PER_ITEM;
+            const extraCost = extraItems * PRICE_PER_ITEM;
+            
+            // alculation display
+            const extraRow = document.getElementById('extra-items-row');
+            const extraCountText = document.getElementById('extra-count-text');
+            const extraCostSpan = document.getElementById('extra-cost');
+            
+            if (extraItems > 0) {
+                extraRow.style.display = 'flex';
+                extraCountText.textContent = `Extra items (${extraItems}):`;
+                extraCostSpan.textContent = `R${extraCost}`;
+            } else {
+                extraRow.style.display = 'none';
+            }
+            
+            // billing info
+            const billingMenu = document.getElementById('billing-menu');
+            if (extraItems > 0) {
+                billingMenu.textContent = `${menuCount} items (R${baseCost} base + R${extraCost} extra)`;
+            } else {
+                billingMenu.textContent = `${menuCount} items (R${baseCost})`;
+            }
+        }
+
+        // Calculate monthly total
+        function calculateMonthlyTotal() {
+            const extraItems = Math.max(0, menuCount - BASE_ITEMS);
+            const menuTotal = (BASE_ITEMS * PRICE_PER_ITEM) + (extraItems * PRICE_PER_ITEM);
+            let total = menuTotal;
+            
+            const tillCheckbox = document.getElementById('till-system');
+            const tillBilling = document.getElementById('till-billing');
+            
+            if (tillCheckbox.checked) {
+                total += TILL_PRICE;
+                tillBilling.style.display = 'flex';
+                document.getElementById('till-addon').classList.add('selected');
+            } else {
+                tillBilling.style.display = 'none';
+                document.getElementById('till-addon').classList.remove('selected');
+            }
+            
+            document.getElementById('monthly-total').textContent = 'R' + total;
+        }
+
+        // PDF Generation Function 
+        function generateRulesPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            // Title
+            doc.setFontSize(24);
+            doc.setTextColor(255, 123, 49);
+            doc.setFont('helvetica', 'bold');
+            doc.text('EasyEats Village Partner Program', 105, 20, { align: 'center' });
+            
+            // Subtitle
+            doc.setFontSize(16);
+            doc.setTextColor(45, 45, 45);
+            doc.text('Rules & Regulations', 105, 30, { align: 'center' });
+            
+            // Date
+            doc.setFontSize(10);
+            doc.setTextColor(100, 100, 100);
+            const today = new Date().toLocaleDateString('en-ZA');
+            doc.text(`Effective Date: ${today}`, 105, 38, { align: 'center' });
+            
+            // Line
+            doc.setDrawColor(200, 200, 200);
+            doc.line(20, 45, 190, 45);
+            
+            let yPos = 55;
+            
+            // Section 1: General Terms
+            doc.setFontSize(14);
+            doc.setTextColor(255, 123, 49);
+            doc.setFont('helvetica', 'bold');
+            doc.text('1. General Terms', 20, yPos);
+            yPos += 8;
+            
+            doc.setFontSize(11);
+            doc.setTextColor(45, 45, 45);
+            doc.setFont('helvetica', 'normal');
+            const generalTerms = [
+                '• The EasyEats Village Program is open to small businesses in villages and developing areas.',
+                '• Partners must provide accurate business information during registration.',
+                '• Business Registration Number is optional - spaza shops and tuckshops welcome.',
+                '• EasyEats reserves the right to verify business information.',
+                '• Partners must comply with all applicable local laws and regulations.'
+            ];
+            
+            generalTerms.forEach(term => {
+                doc.text(term, 25, yPos);
+                yPos += 6;
+            });
+            
+            yPos += 5;
+            
+            // Section 2: Platform Role and Liability
+            doc.setFontSize(14);
+            doc.setTextColor(255, 123, 49);
+            doc.setFont('helvetica', 'bold');
+            doc.text('2. Platform Role and Liability', 20, yPos);
+            yPos += 8;
+            
+            doc.setFontSize(11);
+            doc.setTextColor(45, 45, 45);
+            doc.setFont('helvetica', 'normal');
+            const liabilityTerms = [
+                '• EasyEats is a technology platform that connects shops with customers.',
+                '• EasyEats does NOT intervene in disputes between shops and customers.',
+                '• All food quality, preparation, and service are the sole responsibility of the shop.',
+                '• Customer satisfaction and complaint resolution are managed directly by the shop.',
+                '• EasyEats provides the platform but does not guarantee customer behavior.',
+                '• Shops are responsible for their own business operations and customer interactions.'
+            ];
+            
+            liabilityTerms.forEach(term => {
+                doc.text(term, 25, yPos);
+                yPos += 6;
+            });
+            
+            yPos += 5;
+            
+            // Section 3: Village Pricing Model
+            doc.setFontSize(14);
+            doc.setTextColor(255, 123, 49);
+            doc.setFont('helvetica', 'bold');
+            doc.text('3. Village Pricing Model', 20, yPos);
+            yPos += 8;
+            
+            doc.setFontSize(11);
+            doc.setTextColor(45, 45, 45);
+            doc.setFont('helvetica', 'normal');
+            const paymentTerms = [
+                '• Menu items: R15 per item per month.',
+                '• First 10 items included in base calculation (R150).',
+                '• Extra menu items beyond 10: R15 each.',
+                '• Till Management System (optional): R50 flat per month.',
+                '• Minimum monthly fee: R150 (10 items, no till).',
+                '• Most village shops pay R200 (10 items + till system).',
+                '• No payment details are collected during initial registration.',
+                '• Approved partners receive an invoice via WhatsApp for first payment.',
+                '• Payment options: Bank transfer, Cash Send, or Airtime.',
+                '• Payment is due within 7 days of invoice receipt.',
+                '• Late payments may result in temporary suspension of services.'
+            ];
+            
+            paymentTerms.forEach(term => {
+                doc.text(term, 25, yPos);
+                yPos += 6;
+            });
+            
+            yPos += 5;
+            
+            // Check if need a new page
+            if (yPos > 250) {
+                doc.addPage();
+                yPos = 20;
+            }
+            
+            // Section 4: Till Management System
+            doc.setFontSize(14);
+            doc.setTextColor(255, 123, 49);
+            doc.setFont('helvetica', 'bold');
+            doc.text('4. Till Management System (Optional Add-On - R50/month)', 20, yPos);
+            yPos += 8;
+            
+            doc.setFontSize(11);
+            doc.setTextColor(45, 45, 45);
+            doc.setFont('helvetica', 'normal');
+            const tillTerms = [
+                '• Optional add-on: R50 per month flat rate.',
+                '• Simple point-of-sale (POS) system for in-store order processing.',
+                '• Track order preparation status.',
+                '• Customers can view "Preparing" and "Ready for Collection" status.',
+                '• Fully integrated with online orders.',
+                '• Can be added or removed at any time.'
+            ];
+            
+            tillTerms.forEach(term => {
+                doc.text(term, 25, yPos);
+                yPos += 6;
+            });
+            
+            yPos += 5;
+            
+            // Section 5: Shop Operations
+            doc.setFontSize(14);
+            doc.setTextColor(255, 123, 49);
+            doc.setFont('helvetica', 'bold');
+            doc.text('5. Shop Operations', 20, yPos);
+            yPos += 8;
+            
+            doc.setFontSize(11);
+            doc.setTextColor(45, 45, 45);
+            doc.setFont('helvetica', 'normal');
+            const operationsTerms = [
+                '• Menu items must be accurate with correct pricing.',
+                '• Order preparation times must be clearly indicated.',
+                '• Shops must maintain food quality and safety standards.',
+                '• Operating hours must be kept current in the system.',
+                '• Shops are responsible for fulfilling all accepted orders.'
+            ];
+            
+            operationsTerms.forEach(term => {
+                doc.text(term, 25, yPos);
+                yPos += 6;
+            });
+            
+            yPos += 5;
+            
+            // Section 6: Customer Service and Disputes
+            doc.setFontSize(14);
+            doc.setTextColor(255, 123, 49);
+            doc.setFont('helvetica', 'bold');
+            doc.text('6. Customer Service and Dispute Resolution', 20, yPos);
+            yPos += 8;
+            
+            doc.setFontSize(11);
+            doc.setTextColor(45, 45, 45);
+            doc.setFont('helvetica', 'normal');
+            const disputeTerms = [
+                '• Shops are responsible for all customer service interactions.',
+                '• Customer complaints must be addressed directly by the shop.',
+                '• EasyEats does not mediate disputes between shops and customers.',
+                '• Refunds for incorrect orders are at the shop\'s discretion.',
+                '• Customer feedback and ratings reflect the shop\'s performance.'
+            ];
+            
+            disputeTerms.forEach(term => {
+                doc.text(term, 25, yPos);
+                yPos += 6;
+            });
+            
+            yPos += 5;
+            
+            // Section 7: Suspension and Termination
+            doc.setFontSize(14);
+            doc.setTextColor(255, 123, 49);
+            doc.setFont('helvetica', 'bold');
+            doc.text('7. Suspension and Termination', 20, yPos);
+            yPos += 8;
+            
+            doc.setFontSize(11);
+            doc.setTextColor(45, 45, 45);
+            doc.setFont('helvetica', 'normal');
+            const terminationTerms = [
+                '• Partners may cancel anytime with immediate effect.',
+                '• EasyEats may suspend shops for violation of terms.',
+                '• Non-payment of fees may result in account suspension.',
+                '• Outstanding fees must be paid upon termination.',
+                '• EasyEats reserves the right to refuse service to any business.'
+            ];
+            
+            terminationTerms.forEach(term => {
+                doc.text(term, 25, yPos);
+                yPos += 6;
+            });
+            
+            // Liability Acknowledgment Section
+            yPos += 10;
+            
+            if (yPos > 260) {
+                doc.addPage();
+                yPos = 20;
+            }
+            
+            doc.setFontSize(14);
+            doc.setTextColor(255, 123, 49);
+            doc.setFont('helvetica', 'bold');
+            doc.text('Liability Acknowledgment', 20, yPos);
+            yPos += 8;
+            
+            doc.setFontSize(11);
+            doc.setTextColor(45, 45, 45);
+            doc.setFont('helvetica', 'normal');
+            doc.text('By signing up for the EasyEats Village Partner Program, you acknowledge and agree that:', 20, yPos);
+            yPos += 7;
+            doc.text('1. EasyEats is solely a technology platform and not a party to any transactions.', 25, yPos);
+            yPos += 6;
+            doc.text('2. EasyEats has no involvement in disputes between shops and customers.', 25, yPos);
+            yPos += 6;
+            doc.text('3. The shop assumes full responsibility for all orders, food quality, and customer service.', 25, yPos);
+            
+            yPos += 15;
+            
+            // Signature lines
+            doc.line(20, yPos, 100, yPos);
+            doc.text('Shop Owner Signature', 20, yPos + 5);
+            
+            doc.line(120, yPos, 190, yPos);
+            doc.text('Date', 120, yPos + 5);
+            
+            // Footer
+            const pageCount = doc.internal.getNumberOfPages();
+            for (let i = 1; i <= pageCount; i++) {
+                doc.setPage(i);
+                doc.setFontSize(8);
+                doc.setTextColor(150, 150, 150);
+                doc.text(`Page ${i} of ${pageCount}`, 105, 290, { align: 'center' });
+                doc.text('EasyEats Village Program - Official Rules & Regulations', 105, 285, { align: 'center' });
+            }
+            
+            // Save PDF
+            doc.save('EasyEats_Village_Program_Rules.pdf');
+        }
+
+        // Generate registration message for WhatsApp
+        function generateRegistrationMessage(formData) {
+            const extraItems = Math.max(0, menuCount - BASE_ITEMS);
+            const menuTotal = (BASE_ITEMS * PRICE_PER_ITEM) + (extraItems * PRICE_PER_ITEM);
+            const tillEnabled = document.getElementById('till-system').checked;
+            const totalAmount = tillEnabled ? menuTotal + TILL_PRICE : menuTotal;
+            
+            let message = `*NEW VILLAGE SHOP REGISTRATION*
+
+*Shop Details*
+Name: ${formData.shopName}
+Business Reg: ${formData.businessReg || 'Not provided'}
+Phone: ${formData.shopPhone}
+Email: ${formData.shopEmail || 'Not provided'}
+Address: ${formData.shopAddress}
+
+*Owner Details*
+Name: ${formData.ownerName}
+WhatsApp: ${formData.ownerPhone}
+Business Type: ${formData.businessType}
+
+*Selected Services*
+Total Menu Items: ${menuCount}
+- First 10 items: R150
+- Extra items (${extraItems}): R${extraItems * PRICE_PER_ITEM}
+Till Management System: ${tillEnabled ? 'YES (+R50)' : 'NO'}
+
+*Monthly Total: R${totalAmount}*
+
+*Agreements*
+✓ Terms of Service accepted
+✓ Rules & Regulations accepted
+✓ Liability disclaimer acknowledged
+
+Submitted: ${new Date().toLocaleString('en-ZA')}
+
+---
+*Important Note:*
+Shop acknowledges that EasyEats is not involved in shop-customer disputes and assumes no liability for customer interactions.
+---`;
+            
+            return message;
+        }
+
+        // Submit to WhatsApp
+        function submitToWhatsApp(event) {
+            event.preventDefault();
+            
+            // Collect form data
+            const formData = {
+                shopName: document.getElementById('shop-name').value,
+                businessReg: document.getElementById('business-reg').value,
+                shopPhone: document.getElementById('shop-phone').value,
+                shopEmail: document.getElementById('shop-email').value,
+                shopAddress: document.getElementById('shop-address').value,
+                ownerName: document.getElementById('owner-name').value,
+                ownerPhone: document.getElementById('owner-phone').value,
+                businessType: document.getElementById('business-type').value
+            };
+            
+            // Basic validation
+            const requiredFields = ['shopName', 'shopPhone', 'shopAddress', 'ownerName', 'ownerPhone', 'businessType'];
+            for (let field of requiredFields) {
+                if (!formData[field]) {
+                    alert('Please fill in all required fields');
+                    return;
+                }
+            }
+            
+            // Check checkboxes
+            if (!document.getElementById('terms-agree').checked) {
+                alert('Please agree to the Terms of Service');
+                return;
+            }
+            
+            if (!document.getElementById('rules-agree').checked) {
+                alert('Please confirm you have read the Rules & Regulations');
+                return;
+            }
+            
+            if (!document.getElementById('disclaimer-agree').checked) {
+                alert('Please acknowledge the liability disclaimer');
+                return;
+            }
+            
+            // Generate message
+            const message = generateRegistrationMessage(formData);
+            
+            // Encode for URL
+            const encodedMessage = encodeURIComponent(message);
+            
+            // WhatsApp number 
+            const whatsappNumber = '27817925033'; 
+            
+            // Create WhatsApp URL
+            const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${encodedMessage}`;
+            
+            // Open WhatsApp
+            window.open(whatsappUrl, '_blank');
+            
+            // Show success message
+            alert('Thank you for registering! You will be redirected to WhatsApp. Our team will contact you within 24 hours with an invoice and next steps.');
+            
+            // Optional: Reset form
+            // Commented out so they can see their data if WhatsApp fails
+            // document.getElementById('registration-form').reset();
+        }
+
+        // Initialize event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // PDF download
+            document.getElementById('download-pdf-btn').addEventListener('click', generateRulesPDF);
+            
+            // Form submission
+            document.getElementById('registration-form').addEventListener('submit', submitToWhatsApp);
+            
+            // Till system checkbox
+            document.getElementById('till-system').addEventListener('change', calculateMonthlyTotal);
+            
+            // Click on addon container to toggle checkbox
+            document.getElementById('till-addon').addEventListener('click', function(e) {
+                if (e.target.type !== 'checkbox') {
+                    const checkbox = document.getElementById('till-system');
+                    checkbox.checked = !checkbox.checked;
+                    calculateMonthlyTotal();
+                }
+            });
+            
+            // Phone number formatting 
+            document.getElementById('shop-phone').addEventListener('input', function() {
+                let value = this.value.replace(/[^0-9]/g, '');
+                this.value = value;
+            });
+            
+            document.getElementById('owner-phone').addEventListener('input', function() {
+                let value = this.value.replace(/[^0-9]/g, '');
+                this.value = value;
+            });
+            
+            // Initialize displays
+            updateMenuDisplay();
+            calculateMonthlyTotal();
+        });
+    </script>
+</body>
+</html>

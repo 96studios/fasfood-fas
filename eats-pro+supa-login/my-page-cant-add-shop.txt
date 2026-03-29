@@ -1,0 +1,2233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LocalFoods</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Your existing CSS styles remain exactly the same */
+        :root {
+            --primary: #FF7B31;
+            --secondary: #FFAA53;
+            --accent: #4CAF50;
+            --light: #FFF5EB;
+            --dark: #2D2D2D;
+            --card-bg: #FFFFFF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+            background-color: var(--light);
+            color: var(--dark);
+            max-width: 100%;
+            margin: 0 auto;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--light);
+            position: relative;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .app-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 15px;
+            text-align: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .app-logo {
+            font-weight: 800;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .app-logo i {
+            margin-right: 8px;
+        }
+
+        .header-icons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .header-icons i {
+            font-size: 1.2rem;
+            cursor: pointer;
+        }
+
+        .categories-container {
+            margin-top: 80px;
+            padding: 10px;
+        }
+
+        .categories {
+            display: flex;
+            overflow-x: auto;
+            gap: 10px;
+            padding: 10px 0;
+        }
+
+        .categories::-webkit-scrollbar {
+            display: none;
+        }
+
+        .category {
+            background: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+        .category.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .food-list {
+            padding: 10px 15px;
+            padding-bottom: 80px;
+        }
+
+        .food-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s;
+            margin-bottom: 15px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .food-card:active {
+            transform: scale(0.98);
+        }
+
+        .food-image {
+            width: 100%;
+            height: 150px;
+            position: relative;
+            overflow: hidden;
+            background: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ccc;
+        }
+
+        .food-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .food-content {
+            padding: 15px;
+        }
+
+        .food-title {
+            font-weight: 700;
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .food-desc {
+            color: #666;
+            font-size: 0.8rem;
+            margin-bottom: 10px;
+        }
+
+        .food-price {
+            font-weight: 800;
+            color: var(--primary);
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .food-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .btn-add {
+            background: var(--accent);
+            color: white;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            max-width: 600px;
+            margin: 0 auto;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: #888;
+            font-size: 0.7rem;
+            cursor: pointer;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        .nav-item i {
+            font-size: 1.3rem;
+            margin-bottom: 3px;
+        }
+
+        /* Admin Dashboard Styles */
+        .admin-dashboard {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #f8f9fa;
+            z-index: 3000;
+            display: none;
+            flex-direction: column;
+        }
+
+        .admin-dashboard.active {
+            display: flex;
+        }
+
+        .admin-header {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .admin-nav {
+            display: flex;
+            gap: 10px;
+        }
+
+        .admin-nav-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .admin-main {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .admin-sidebar {
+            width: 250px;
+            background: white;
+            border-right: 1px solid #e9ecef;
+            padding: 20px 0;
+            overflow-y: auto;
+        }
+
+        .admin-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #f8f9fa;
+        }
+
+        .sidebar-item {
+            padding: 15px 20px;
+            cursor: pointer;
+            border-left: 4px solid transparent;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-item:hover {
+            background: #f8f9fa;
+        }
+
+        .sidebar-item.active {
+            background: var(--light);
+            border-left-color: var(--primary);
+            color: var(--primary);
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .page-modal {
+            background: white;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 15px;
+            overflow: hidden;
+            max-height: 80vh;
+        }
+
+        .page-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 20px;
+            text-align: center;
+            position: relative;
+        }
+
+        .page-content {
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+        }
+
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        /* Shop Selection */
+        .shop-selection {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2500;
+        }
+
+        .shop-selection-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+        }
+
+        .shop-option {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 10px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .shop-option:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* New Styles for Phase 1 */
+        .landing-page {
+            padding: 20px;
+            text-align: center;
+            margin-top: 80px;
+        }
+
+        .landing-logo {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+
+        .landing-title {
+            font-size: 2rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: var(--dark);
+        }
+
+        .landing-subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .feature-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .feature-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .not-registered-message {
+            text-align: center;
+            padding: 40px 20px;
+            margin-top: 80px;
+        }
+
+        .message-icon {
+            font-size: 4rem;
+            color: #ccc;
+            margin-bottom: 20px;
+        }
+
+        .shop-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .shop-item {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .shop-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .shop-name {
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 5px;
+        }
+
+        .shop-address {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        /* Footer */
+        .app-footer {
+            background: var(--dark);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            margin-top: 50px;
+        }
+
+        .footer-links {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .footer-link {
+            color: white;
+            text-decoration: none;
+        }
+
+        /* Admin Content Styles */
+        .admin-section {
+            display: none;
+        }
+
+        .admin-section.active {
+            display: block;
+        }
+
+        .customer-list, .shop-list-admin {
+            margin-top: 20px;
+        }
+
+        .customer-item, .shop-item-admin {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* Food Badge */
+        .food-badge {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: var(--primary);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            z-index: 10;
+        }
+
+        /* Food Rating */
+        .food-rating {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8rem;
+            color: #666;
+        }
+
+        .rating-star {
+            color: #FFC107;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .admin-sidebar {
+                width: 200px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .admin-main {
+                flex-direction: column;
+            }
+            
+            .admin-sidebar {
+                width: 100%;
+                height: auto;
+            }
+        }
+    :root {
+            --primary: #FF7B31;
+            --secondary: #FFAA53;
+            --accent: #4CAF50;
+            --light: #FFF5EB;
+            --dark: #2D2D2D;
+            --card-bg: #FFFFFF;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+            background-color: var(--light);
+            color: var(--dark);
+            max-width: 100%;
+            margin: 0 auto;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: var(--light);
+            position: relative;
+            min-height: 100vh;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .app-header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 15px;
+            text-align: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* ... (all your existing CSS remains the same) ... */
+
+        /* New styles for enhanced menu management */
+        .addon-management {
+            margin: 15px 0;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 15px;
+        }
+
+        .addon-item {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+
+        .addon-input {
+            flex: 1;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .menu-item-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .form-section h4 {
+            margin-bottom: 15px;
+            color: var(--dark);
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Main App Header -->
+        <div class="app-header">
+            <div class="header-content">
+                <div class="app-logo">
+                    <i class="fas fa-utensils"></i>
+                    <span>LocalFoods</span>
+                </div>
+                <div class="header-icons">
+                    <i class="fas fa-store" id="shops-icon"></i>
+                    <i class="fas fa-shopping-cart" id="cart-icon"></i>
+                    <div id="user-icon" class="user-icon">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Area - Dynamic based on user state -->
+        <div class="main-content" id="main-content">
+            <!-- Content will be dynamically loaded based on user state -->
+        </div>
+
+        <!-- Bottom Navigation - Only show for logged in users with shops -->
+        <div class="bottom-nav" id="bottom-nav" style="display: none;">
+            <div class="nav-item active" data-page="home">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </div>
+            <div class="nav-item" data-page="orders">
+                <i class="fas fa-receipt"></i>
+                <span>Orders</span>
+            </div>
+            <div class="nav-item" data-page="profile">
+                <i class="fas fa-user"></i>
+                <span>Profile</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shop Selection Modal -->
+    <div class="shop-selection" id="shop-selection" style="display: none;">
+        <div class="shop-selection-content">
+            <h3>Select a Shop</h3>
+            <p>You're registered to multiple shops. Please choose one:</p>
+            <div class="shop-list" id="available-shops-list">
+                <!-- Shop options will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div class="modal-overlay" id="auth-modal-overlay">
+        <div class="page-modal">
+            <div class="page-header">
+                <h2>Welcome to LocalFoods</h2>
+                <button class="modal-close" id="auth-modal-close">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="page-content">
+                <button class="btn-primary" id="google-login-btn">
+                    <i class="fab fa-google"></i> Continue with Google
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dev Admin Dashboard -->
+    <div class="admin-dashboard" id="dev-admin-dashboard">
+        <div class="admin-header">
+            <div class="admin-logo">
+                <i class="fas fa-store"></i>
+                <span>Developer Admin</span>
+            </div>
+            <div class="admin-nav">
+                <button class="admin-nav-btn" id="dev-admin-user-view">
+                    <i class="fas fa-user"></i> User View
+                </button>
+                <button class="admin-nav-btn" id="dev-admin-logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+        
+        <div class="admin-main">
+            <div class="admin-sidebar">
+                <div class="sidebar-item active" data-section="dev-dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="sidebar-item" data-section="shop-management">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>Shop Management</span>
+                </div>
+                <div class="sidebar-item" data-section="customer-management">
+                    <i class="fas fa-users"></i>
+                    <span>All Customers</span>
+                </div>
+            </div>
+            
+            <div class="admin-content" id="dev-admin-content">
+                <!-- Dev admin content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Shop Admin Dashboard -->
+    <div class="admin-dashboard" id="shop-admin-dashboard">
+        <div class="admin-header">
+            <div class="admin-logo">
+                <i class="fas fa-store"></i>
+                <span id="shop-admin-title">Shop Admin</span>
+            </div>
+            <div class="admin-nav">
+                <button class="admin-nav-btn" id="shop-admin-user-view">
+                    <i class="fas fa-user"></i> User View
+                </button>
+                <button class="admin-nav-btn" id="shop-admin-logout">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+        
+        <div class="admin-main">
+            <div class="admin-sidebar">
+                <div class="sidebar-item active" data-section="shop-dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="sidebar-item" data-section="shop-customers">
+                    <i class="fas fa-users"></i>
+                    <span>Customer Management</span>
+                </div>
+                <div class="sidebar-item" data-section="shop-menu">
+                    <i class="fas fa-utensils"></i>
+                    <span>Menu Management</span>
+                </div>
+                <div class="sidebar-item" data-section="shop-settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Shop Settings</span>
+                </div>
+            </div>
+            
+            <div class="admin-content" id="shop-admin-content">
+                <!-- Shop admin content will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+        import {
+            getAuth,
+            signOut,
+            onAuthStateChanged,
+            GoogleAuthProvider,
+            signInWithPopup
+        } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-auth.js";
+
+        // Firebase config
+        const firebaseConfig = {
+            apiKey: "AIzaSyAS1KZW72c86Eh7clg_EkSO2cyKsm3qu1w",
+            authDomain: "easyeat-707db.firebaseapp.com",
+            projectId: "easyeat-707db",
+            storageBucket: "easyeat-707db.firebasestorage.app",
+            messagingSenderId: "69348807843",
+            appId: "1:69348807843:web:05d6028f58fcca8f3a1b16"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const provider = new GoogleAuthProvider();
+
+        // Supabase client
+        const supabaseUrl = 'https://unrkanuzdiyykolpgezk.supabase.co';
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVucmthbnV6ZGl5eWtvbHBnZXprIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTg3Mjk4NTIsImV4cCI6MjA3NDMwNTg1Mn0.1vefMqPgjcdBkt_W5ycTzMz-2hdX_TZoR-C71hlNM70';
+        const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+        // Application State
+        let currentUser = null;
+        let currentShop = null;
+        let userShops = [];
+        let userRole = null;
+
+        // Initialize Application
+        function initApp() {
+            console.log("App starting...");
+            setupEventListeners();
+            checkAuthState();
+        }
+
+        // Setup Event Listeners
+        function setupEventListeners() {
+            // Auth modal
+            document.getElementById('user-icon').addEventListener('click', showAuthModal);
+            document.getElementById('auth-modal-close').addEventListener('click', hideAuthModal);
+            document.getElementById('google-login-btn').addEventListener('click', signInWithGoogle);
+            
+            // Admin navigation
+            document.getElementById('dev-admin-user-view').addEventListener('click', showUserView);
+            document.getElementById('shop-admin-user-view').addEventListener('click', showUserView);
+            document.getElementById('dev-admin-logout').addEventListener('click', signOutUser);
+            document.getElementById('shop-admin-logout').addEventListener('click', signOutUser);
+            
+            // Close modals when clicking outside
+            document.getElementById('auth-modal-overlay').addEventListener('click', function(e) {
+                if (e.target === this) hideAuthModal();
+            });
+        }
+
+        // Auth State Management
+        function checkAuthState() {
+            onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    currentUser = user;
+                    console.log("User logged in:", user.email);
+                    await handleUserLogin(user);
+                } else {
+                    currentUser = null;
+                    showLandingPage();
+                }
+            });
+        }
+
+        // Handle user login and check registration status
+        async function handleUserLogin(user) {
+            try {
+                // Check if user is dev admin
+                if (user.email === "cr.xerver@gmail.com") { 
+                    await loadDevAdminDashboard();
+                    return;
+                }
+                
+                // Check if user is shop admin
+                const isAdmin = await checkIfAdmin(user.email);
+                if (isAdmin) {
+                    await loadShopAdminDashboard(isAdmin);
+                    return;
+                }
+                
+                // Regular customer flow
+                userShops = await getUserRegisteredShops(user.email);
+                
+                if (userShops.length === 0) {
+                    showNotRegisteredMessage();
+                } else if (userShops.length === 1) {
+                    currentShop = userShops[0];
+                    await showMenuPage();
+                } else {
+                    showShopSelection();
+                }
+                
+            } catch (error) {
+                console.error("Error handling user login:", error);
+                showLandingPage();
+            }
+        }
+
+        // Check if user is shop admin
+        async function checkIfAdmin(email) {
+            try {
+                const { data, error } = await supabase
+                    .from('shop_admins')
+                    .select('*, shops(*)')
+                    .eq('admin_email', email)
+                    .single();
+                
+                if (error && error.code !== 'PGRST116') {
+                    console.error("Error checking admin:", error);
+                }
+                
+                return data || null;
+            } catch (error) {
+                console.error("Error checking admin:", error);
+                return null;
+            }
+        }
+
+        // Get user's registered shops
+        async function getUserRegisteredShops(email) {
+            try {
+                const { data, error } = await supabase
+                    .from('customer_registrations')
+                    .select('shops(*)')
+                    .eq('customer_email', email);
+                
+                if (error) {
+                    console.error("Error getting user shops:", error);
+                    return [];
+                }
+                
+                return data.map(item => item.shops).filter(shop => shop !== null);
+            } catch (error) {
+                console.error("Error getting user shops:", error);
+                return [];
+            }
+        }
+
+        // Show different pages based on state
+        function showLandingPage() {
+            const mainContent = document.getElementById('main-content');
+            mainContent.innerHTML = `
+                <div class="landing-page">
+                    <div class="landing-logo">
+                        <i class="fas fa-utensils"></i>
+                    </div>
+                    <h1 class="landing-title">Welcome to LocalFoods</h1>
+                    <p class="landing-subtitle">Order delicious food from your favorite local restaurants</p>
+                    
+                    <div class="feature-list">
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-bolt"></i>
+                            </div>
+                            <div>
+                                <h3>Fast Delivery</h3>
+                                <p>Get your food delivered quickly</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-star"></i>
+                            </div>
+                            <div>
+                                <h3>Quality Food</h3>
+                                <p>Only the best local restaurants</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <div class="feature-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div>
+                                <h3>Local Favorites</h3>
+                                <p>Discover hidden gems in your area</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn-primary" id="landing-login-btn">
+                        <i class="fas fa-sign-in-alt"></i> Get Started
+                    </button>
+                </div>
+                <div class="app-footer">
+                    <div class="footer-links">
+                        <a href="#" class="footer-link">About Us</a>
+                        <a href="#" class="footer-link">Contact</a>
+                        <a href="#" class="footer-link">Privacy Policy</a>
+                    </div>
+                    <p>&copy; 2024 LocalFoods. All rights reserved.</p>
+                </div>
+            `;
+            
+            document.getElementById('landing-login-btn').addEventListener('click', showAuthModal);
+            document.getElementById('bottom-nav').style.display = 'none';
+            
+            // Hide all admin dashboards
+            document.getElementById('dev-admin-dashboard').classList.remove('active');
+            document.getElementById('shop-admin-dashboard').classList.remove('active');
+        }
+
+        function showNotRegisteredMessage() {
+            const mainContent = document.getElementById('main-content');
+            mainContent.innerHTML = `
+                <div class="not-registered-message">
+                    <div class="message-icon">
+                        <i class="fas fa-store-slash"></i>
+                    </div>
+                    <h2>Oops! You are not registered to any shop.</h2>
+                    <p>Please visit any of our shops so we can register you to start ordering.</p>
+                    <p><small><em>Do not affect admin and is_dev_sdrinh</em></small></p>
+                    <button class="btn-primary" id="logout-btn" style="margin-top: 20px;">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </button>
+                </div>
+            `;
+            
+            document.getElementById('logout-btn').addEventListener('click', signOutUser);
+            document.getElementById('bottom-nav').style.display = 'none';
+        }
+
+        function showShopSelection() {
+            const shopSelection = document.getElementById('shop-selection');
+            const shopsList = document.getElementById('available-shops-list');
+            
+            shopsList.innerHTML = userShops.map(shop => `
+                <div class="shop-option" data-shop-id="${shop.id}">
+                    <div class="shop-name">${shop.name}</div>
+                    <div class="shop-address">${shop.address}</div>
+                </div>
+            `).join('');
+            
+            // Add event listeners to shop options
+            document.querySelectorAll('.shop-option').forEach(option => {
+                option.addEventListener('click', async function() {
+                    const shopId = this.getAttribute('data-shop-id');
+                    currentShop = userShops.find(shop => shop.id == shopId);
+                    shopSelection.style.display = 'none';
+                    await showMenuPage();
+                });
+            });
+            
+            shopSelection.style.display = 'flex';
+        }
+
+        async function showMenuPage() {
+            if (!currentShop) return;
+            
+            // Get menu items from Supabase
+            const { data: menuItems, error } = await supabase
+                .from('menu_items')
+                .select('*')
+                .eq('shop_id', currentShop.id)
+                .eq('is_available', true)
+                .order('category');
+            
+            if (error) {
+                console.error("Error loading menu:", error);
+                return;
+            }
+            
+            // Get addons for each menu item
+            const menuItemsWithAddons = await Promise.all(
+                menuItems.map(async (item) => {
+                    const { data: addons } = await supabase
+                        .from('menu_item_addons')
+                        .select('*')
+                        .eq('menu_item_id', item.id);
+                    
+                    return {
+                        ...item,
+                        addons: addons || []
+                    };
+                })
+            );
+            
+            // Group by category
+            const categories = [...new Set(menuItems.map(item => item.category))];
+            
+            const mainContent = document.getElementById('main-content');
+            mainContent.innerHTML = `
+                <div class="categories-container">
+                    <div class="categories" id="categories">
+                        <div class="category active" data-category="all">All</div>
+                        ${categories.map(cat => 
+                            `<div class="category" data-category="${cat}">${cat}</div>`
+                        ).join('')}
+                    </div>
+                </div>
+                <div class="food-list" id="food-list">
+                    ${menuItemsWithAddons.length === 0 ? 
+                        '<p style="text-align: center; padding: 40px; color: #666;">No menu items available</p>' :
+                        menuItemsWithAddons.map(item => `
+                            <div class="food-card" data-category="${item.category}">
+                                ${item.badge ? `<div class="food-badge">${item.badge}</div>` : ''}
+                                <div class="food-image">
+                                    ${item.image_url ? 
+                                        `<img src="${item.image_url}" alt="${item.name}" />` :
+                                        `<i class="fas fa-utensils"></i>`
+                                    }
+                                </div>
+                                <div class="food-content">
+                                    <div class="food-title">${item.name}</div>
+                                    <div class="food-desc">${item.description || ''}</div>
+                                    <div class="food-price">$${parseFloat(item.price).toFixed(2)}</div>
+                                    ${item.addons.length > 0 ? `
+                                        <div class="food-addons" style="margin: 10px 0; font-size: 0.8rem; color: #666;">
+                                            <strong>Add-ons:</strong> ${item.addons.map(addon => addon.name).join(', ')}
+                                        </div>
+                                    ` : ''}
+                                    <div class="food-meta">
+                                        <div>
+                                            <div class="food-category">${item.category}</div>
+                                            ${item.rating ? `
+                                                <div class="food-rating">
+                                                    <span class="rating-star">★</span>
+                                                    <span>${item.rating}</span>
+                                                </div>
+                                            ` : ''}
+                                        </div>
+                                        <button class="btn-add">+</button>
+                                    </div>
+                                </div>
+                            </div>
+                        `).join('')
+                    }
+                </div>
+            `;
+            
+            // Add category filter functionality
+            document.querySelectorAll('.category').forEach(cat => {
+                cat.addEventListener('click', function() {
+                    document.querySelectorAll('.category').forEach(c => c.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const category = this.getAttribute('data-category');
+                    const foodCards = document.querySelectorAll('.food-card');
+                    
+                    foodCards.forEach(card => {
+                        if (category === 'all' || card.getAttribute('data-category') === category) {
+                            card.style.display = 'block';
+                        } else {
+                            card.style.display = 'none';
+                        }
+                    });
+                });
+            });
+            
+            document.getElementById('bottom-nav').style.display = 'flex';
+        }
+
+        async function loadDevAdminDashboard() {
+            const dashboard = document.getElementById('dev-admin-dashboard');
+            dashboard.classList.add('active');
+            
+            // Load dashboard content
+            await loadDevDashboardContent();
+            
+            // Setup sidebar navigation
+            document.querySelectorAll('#dev-admin-dashboard .sidebar-item').forEach(item => {
+                item.addEventListener('click', async function() {
+                    document.querySelectorAll('#dev-admin-dashboard .sidebar-item').forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const section = this.getAttribute('data-section');
+                    await loadDevAdminSection(section);
+                });
+            });
+        }
+
+        async function loadDevDashboardContent() {
+            const content = document.getElementById('dev-admin-content');
+            content.innerHTML = `
+                <div class="admin-section active" id="dev-dashboard">
+                    <h2>Developer Dashboard</h2>
+                    <p>Welcome to the developer admin panel.</p>
+                    
+                    <div class="stats-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px;">
+                        <div style="background: white; padding: 20px; border-radius: 10px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                            <h3 id="total-shops">0</h3>
+                            <p>Total Shops</p>
+                        </div>
+                        <div style="background: white; padding: 20px; border-radius: 10px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                            <h3 id="total-customers">0</h3>
+                            <p>Total Customers</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="admin-section" id="shop-management">
+                    <h2>Shop Management</h2>
+                    
+                    <div class="form-section">
+                        <h4>Shop Information</h4>
+                        <div class="form-group">
+                            <label class="form-label">Shop Name *</label>
+                            <input type="text" class="form-input" id="shop-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Phone Number</label>
+                            <input type="tel" class="form-input" id="shop-phone">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-input" id="shop-email">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Address</label>
+                            <textarea class="form-textarea" id="shop-address"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Admin Email *</label>
+                            <input type="email" class="form-input" id="admin-email" placeholder="Shop admin email" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-section">
+                        <h4>Initial Menu Items</h4>
+                        <div id="menu-items-container">
+                            <div class="menu-item-form">
+                                <div class="form-group">
+                                    <label class="form-label">Item Name</label>
+                                    <input type="text" class="form-input menu-item-name" placeholder="e.g., Classic Beef Burger">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Description</label>
+                                    <textarea class="form-textarea menu-item-desc" placeholder="Juicy beef patty with fresh lettuce, tomato..."></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Price</label>
+                                    <input type="number" step="0.01" class="form-input menu-item-price" placeholder="65.99">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Category</label>
+                                    <input type="text" class="form-input menu-item-category" placeholder="Burgers">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Image URL</label>
+                                    <input type="text" class="form-input menu-item-image" placeholder="https://images.unsplash.com/photo-...">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Badge (Optional)</label>
+                                    <input type="text" class="form-input menu-item-badge" placeholder="Popular">
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">Rating (Optional)</label>
+                                    <input type="number" step="0.1" min="0" max="5" class="form-input menu-item-rating" placeholder="4.8">
+                                </div>
+                                
+                                <div class="addon-management">
+                                    <h5>Add-ons (Optional)</h5>
+                                    <div class="addons-container">
+                                        <div class="addon-item">
+                                            <input type="text" class="addon-input" placeholder="Extra Cheese">
+                                            <button type="button" class="btn-secondary btn-small remove-addon">Remove</button>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="btn-secondary btn-small" onclick="addAddonField(this)">Add Add-on</button>
+                                </div>
+                                
+                                <button type="button" class="btn-secondary" onclick="removeMenuItem(this)" style="margin-top: 10px;">Remove Item</button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-secondary" onclick="addMenuItemForm()" style="margin: 15px 0;">Add Another Menu Item</button>
+                    </div>
+                    
+                    <button class="btn-primary" id="create-shop-btn">Create Shop with Menu</button>
+                    
+                    <h3 style="margin-top: 30px;">Existing Shops</h3>
+                    <div class="shop-list-admin" id="shops-list">
+                        <!-- Shops will be loaded here -->
+                    </div>
+                </div>
+                <div class="admin-section" id="customer-management">
+                    <h2>All Customers</h2>
+                    <div class="customer-list" id="all-customers-list">
+                        <!-- Customers will be loaded here -->
+                    </div>
+                </div>
+            `;
+            
+            // Load shops and customers
+            await loadAllShops();
+            await loadAllCustomers();
+            await loadDevStats();
+            
+            // Setup create shop button
+            document.getElementById('create-shop-btn').addEventListener('click', createShopWithMenu);
+        }
+
+        // Global functions for dynamic menu item forms
+        window.addMenuItemForm = function() {
+            const container = document.getElementById('menu-items-container');
+            const newItem = document.createElement('div');
+            newItem.className = 'menu-item-form';
+            newItem.innerHTML = `
+                <div class="form-group">
+                    <label class="form-label">Item Name</label>
+                    <input type="text" class="form-input menu-item-name" placeholder="e.g., Margherita Pizza">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Description</label>
+                    <textarea class="form-textarea menu-item-desc" placeholder="Classic pizza with homemade tomato sauce..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Price</label>
+                    <input type="number" step="0.01" class="form-input menu-item-price" placeholder="89.99">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <input type="text" class="form-input menu-item-category" placeholder="Pizza">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Image URL</label>
+                    <input type="text" class="form-input menu-item-image" placeholder="https://images.unsplash.com/photo-...">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Badge (Optional)</label>
+                    <input type="text" class="form-input menu-item-badge" placeholder="Popular">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Rating (Optional)</label>
+                    <input type="number" step="0.1" min="0" max="5" class="form-input menu-item-rating" placeholder="4.7">
+                </div>
+                
+                <div class="addon-management">
+                    <h5>Add-ons (Optional)</h5>
+                    <div class="addons-container">
+                        <div class="addon-item">
+                            <input type="text" class="addon-input" placeholder="Extra Cheese">
+                            <button type="button" class="btn-secondary btn-small remove-addon">Remove</button>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-secondary btn-small" onclick="addAddonField(this)">Add Add-on</button>
+                </div>
+                
+                <button type="button" class="btn-secondary" onclick="removeMenuItem(this)" style="margin-top: 10px;">Remove Item</button>
+            `;
+            container.appendChild(newItem);
+        };
+
+        window.removeMenuItem = function(button) {
+            if (document.querySelectorAll('.menu-item-form').length > 1) {
+                button.closest('.menu-item-form').remove();
+            } else {
+                alert('At least one menu item is required');
+            }
+        };
+
+        window.addAddonField = function(button) {
+            const addonsContainer = button.previousElementSibling;
+            const newAddon = document.createElement('div');
+            newAddon.className = 'addon-item';
+            newAddon.innerHTML = `
+                <input type="text" class="addon-input" placeholder="Add-on name">
+                <button type="button" class="btn-secondary btn-small remove-addon">Remove</button>
+            `;
+            addonsContainer.appendChild(newAddon);
+            
+            // Add event listener to remove button
+            newAddon.querySelector('.remove-addon').addEventListener('click', function() {
+                newAddon.remove();
+            });
+        };
+
+        // Add event delegation for dynamically created remove buttons
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('remove-addon')) {
+                if (e.target.closest('.addons-container').querySelectorAll('.addon-item').length > 1) {
+                    e.target.closest('.addon-item').remove();
+                } else {
+                    alert('At least one add-on field is required');
+                }
+            }
+        });
+
+        async function loadDevStats() {
+            // Get total shops count
+            const { count: shopsCount, error: shopsError } = await supabase
+                .from('shops')
+                .select('*', { count: 'exact', head: true });
+            
+            // Get total customers count
+            const { count: customersCount, error: customersError } = await supabase
+                .from('customer_registrations')
+                .select('*', { count: 'exact', head: true });
+            
+            if (!shopsError) {
+                document.getElementById('total-shops').textContent = shopsCount || 0;
+            }
+            
+            if (!customersError) {
+                document.getElementById('total-customers').textContent = customersCount || 0;
+            }
+        }
+
+        async function loadAllShops() {
+            const { data: shops, error } = await supabase
+                .from('shops')
+                .select('*')
+                .order('name');
+            
+            if (error) {
+                console.error("Error loading shops:", error);
+                return;
+            }
+            
+            const shopsList = document.getElementById('shops-list');
+            shopsList.innerHTML = shops.map(shop => `
+                <div class="shop-item-admin">
+                    <div>
+                        <strong>${shop.name}</strong><br>
+                        <small>${shop.address}</small><br>
+                        <small>${shop.phone_number} • ${shop.email}</small>
+                    </div>
+                    <button class="btn-danger" onclick="deleteShop(${shop.id})">Delete</button>
+                </div>
+            `).join('');
+        }
+
+        async function loadAllCustomers() {
+            const { data: registrations, error } = await supabase
+                .from('customer_registrations')
+                .select('*, shops(name)')
+                .order('registered_at', { ascending: false });
+            
+            if (error) {
+                console.error("Error loading customers:", error);
+                return;
+            }
+            
+            const customersList = document.getElementById('all-customers-list');
+            customersList.innerHTML = registrations.map(reg => `
+                <div class="customer-item">
+                    <div>
+                        <strong>${reg.customer_email}</strong><br>
+                        <small>Registered at: ${reg.shops.name}</small><br>
+                        <small>Date: ${new Date(reg.registered_at).toLocaleDateString()}</small>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function createShopWithMenu() {
+            const shopName = document.getElementById('shop-name').value;
+            const shopPhone = document.getElementById('shop-phone').value;
+            const shopEmail = document.getElementById('shop-email').value;
+            const shopAddress = document.getElementById('shop-address').value;
+            const adminEmail = document.getElementById('admin-email').value;
+            
+            if (!shopName || !adminEmail) {
+                alert('Shop name and admin email are required');
+                return;
+            }
+            
+            // Validate menu items
+            const menuItems = [];
+            const menuForms = document.querySelectorAll('.menu-item-form');
+            
+            for (const form of menuForms) {
+                const name = form.querySelector('.menu-item-name').value;
+                const price = form.querySelector('.menu-item-price').value;
+                const category = form.querySelector('.menu-item-category').value;
+                
+                if (name && price && category) {
+                    const menuItem = {
+                        name: name,
+                        description: form.querySelector('.menu-item-desc').value,
+                        price: parseFloat(price),
+                        category: category,
+                        image_url: form.querySelector('.menu-item-image').value || null,
+                        badge: form.querySelector('.menu-item-badge').value || null,
+                        rating: form.querySelector('.menu-item-rating').value ? parseFloat(form.querySelector('.menu-item-rating').value) : null,
+                        addons: []
+                    };
+                    
+                    // Get addons
+                    const addonInputs = form.querySelectorAll('.addon-input');
+                    addonInputs.forEach(input => {
+                        if (input.value.trim()) {
+                            menuItem.addons.push({
+                                name: input.value.trim(),
+                                price: 0 // Default price, can be customized
+                            });
+                        }
+                    });
+                    
+                    menuItems.push(menuItem);
+                }
+            }
+            
+            if (menuItems.length === 0) {
+                alert('Please add at least one valid menu item');
+                return;
+            }
+            
+            try {
+                // Create shop
+                const { data: shop, error: shopError } = await supabase
+                    .from('shops')
+                    .insert([
+                        {
+                            name: shopName,
+                            phone_number: shopPhone,
+                            email: shopEmail,
+                            address: shopAddress,
+                            created_by: currentUser.email
+                        }
+                    ])
+                    .select()
+                    .single();
+                
+                if (shopError) throw shopError;
+                
+                // Create shop admin
+                const { error: adminError } = await supabase
+                    .from('shop_admins')
+                    .insert([
+                        {
+                            shop_id: shop.id,
+                            admin_email: adminEmail
+                        }
+                    ]);
+                
+                if (adminError) throw adminError;
+                
+                // Create menu items and addons
+                for (const menuItem of menuItems) {
+                    const { data: createdItem, error: itemError } = await supabase
+                        .from('menu_items')
+                        .insert([
+                            {
+                                shop_id: shop.id,
+                                name: menuItem.name,
+                                description: menuItem.description,
+                                price: menuItem.price,
+                                category: menuItem.category,
+                                image_url: menuItem.image_url,
+                                badge: menuItem.badge,
+                                rating: menuItem.rating
+                            }
+                        ])
+                        .select()
+                        .single();
+                    
+                    if (itemError) throw itemError;
+                    
+                    // Create addons for this menu item
+                    if (menuItem.addons.length > 0) {
+                        const addonsToInsert = menuItem.addons.map(addon => ({
+                            menu_item_id: createdItem.id,
+                            name: addon.name,
+                            price: addon.price
+                        }));
+                        
+                        const { error: addonError } = await supabase
+                            .from('menu_item_addons')
+                            .insert(addonsToInsert);
+                        
+                        if (addonError) throw addonError;
+                    }
+                }
+                
+                alert('Shop created successfully with ' + menuItems.length + ' menu items!');
+                
+                // Reset form
+                document.getElementById('shop-name').value = '';
+                document.getElementById('shop-phone').value = '';
+                document.getElementById('shop-email').value = '';
+                document.getElementById('shop-address').value = '';
+                document.getElementById('admin-email').value = '';
+                
+                // Reset menu items to one empty form
+                const menuContainer = document.getElementById('menu-items-container');
+                menuContainer.innerHTML = menuContainer.querySelector('.menu-item-form').outerHTML;
+                
+                await loadAllShops();
+                await loadDevStats();
+                
+            } catch (error) {
+                console.error("Error creating shop:", error);
+                alert('Error creating shop: ' + error.message);
+            }
+        }
+
+        async function loadShopAdminDashboard(adminData) {
+            currentShop = adminData.shops;
+            const dashboard = document.getElementById('shop-admin-dashboard');
+            dashboard.classList.add('active');
+            
+            document.getElementById('shop-admin-title').textContent = currentShop.name + ' Admin';
+            
+            // Load dashboard content
+            await loadShopAdminContent();
+            
+            // Setup sidebar navigation
+            document.querySelectorAll('#shop-admin-dashboard .sidebar-item').forEach(item => {
+                item.addEventListener('click', async function() {
+                    document.querySelectorAll('#shop-admin-dashboard .sidebar-item').forEach(i => i.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const section = this.getAttribute('data-section');
+                    await loadShopAdminSection(section);
+                });
+            });
+        }
+
+        async function loadShopAdminContent() {
+            const content = document.getElementById('shop-admin-content');
+            content.innerHTML = `
+                <div class="admin-section active" id="shop-dashboard">
+                    <h2>${currentShop.name} Dashboard</h2>
+                    <p>Welcome to your shop admin panel.</p>
+                    
+                    <div class="stats-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px;">
+                        <div style="background: white; padding: 20px; border-radius: 10px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                            <h3 id="shop-customers-count">0</h3>
+                            <p>Registered Customers</p>
+                        </div>
+                        <div style="background: white; padding: 20px; border-radius: 10px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+                            <h3 id="shop-menu-count">0</h3>
+                            <p>Menu Items</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="admin-section" id="shop-customers">
+                    <h2>Customer Management</h2>
+                    <div class="form-group">
+                        <label class="form-label">Register Customer</label>
+                        <input type="email" class="form-input" id="customer-email" placeholder="Enter customer email">
+                    </div>
+                    <button class="btn-primary" id="register-customer-btn">Register Customer</button>
+                    
+                    <h3 style="margin-top: 30px;">Registered Customers</h3>
+                    <div class="customer-list" id="shop-customers-list">
+                        <!-- Shop customers will be loaded here -->
+                    </div>
+                </div>
+                <div class="admin-section" id="shop-menu">
+                    <h2>Menu Management</h2>
+                    
+                    <div class="form-section">
+                        <h4>Add New Menu Item</h4>
+                        <div class="form-group">
+                            <label class="form-label">Item Name *</label>
+                            <input type="text" class="form-input" id="item-name">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-textarea" id="item-desc"></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Price *</label>
+                            <input type="number" step="0.01" class="form-input" id="item-price">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Category *</label>
+                            <input type="text" class="form-input" id="item-category">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Image URL</label>
+                            <input type="text" class="form-input" id="item-image">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Badge (Optional)</label>
+                            <input type="text" class="form-input" id="item-badge" placeholder="e.g., Popular, New, etc.">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Rating (Optional)</label>
+                            <input type="number" step="0.1" min="0" max="5" class="form-input" id="item-rating" placeholder="0-5">
+                        </div>
+                        
+                        <div class="addon-management">
+                            <h5>Add-ons (Optional)</h5>
+                            <div class="addons-container" id="shop-addons-container">
+                                <div class="addon-item">
+                                    <input type="text" class="addon-input shop-addon-name" placeholder="Add-on name">
+                                    <input type="number" step="0.01" class="addon-input shop-addon-price" placeholder="0.00" style="width: 80px;">
+                                    <button type="button" class="btn-secondary btn-small remove-addon">Remove</button>
+                                </div>
+                            </div>
+                            <button type="button" class="btn-secondary btn-small" onclick="addShopAddonField()">Add Add-on</button>
+                        </div>
+                        
+                        <button class="btn-primary" id="add-menu-item-btn">Add Menu Item</button>
+                    </div>
+                    
+                    <h3 style="margin-top: 30px;">Menu Items</h3>
+                    <div class="menu-list" id="shop-menu-list">
+                        <!-- Menu items will be loaded here -->
+                    </div>
+                </div>
+                <div class="admin-section" id="shop-settings">
+                    <h2>Shop Settings</h2>
+                    <div class="form-group">
+                        <label class="form-label">Shop Name</label>
+                        <input type="text" class="form-input" id="settings-shop-name" value="${currentShop.name}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel" class="form-input" id="settings-shop-phone" value="${currentShop.phone_number || ''}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-input" id="settings-shop-email" value="${currentShop.email || ''}">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Address</label>
+                        <textarea class="form-textarea" id="settings-shop-address">${currentShop.address || ''}</textarea>
+                    </div>
+                    <button class="btn-primary" id="update-shop-btn">Update Shop</button>
+                </div>
+            `;
+            
+            // Load shop customers and menu
+            await loadShopCustomers();
+            await loadShopMenu();
+            await loadShopStats();
+            
+            // Setup event listeners
+            document.getElementById('register-customer-btn').addEventListener('click', registerCustomer);
+            document.getElementById('add-menu-item-btn').addEventListener('click', addMenuItem);
+            document.getElementById('update-shop-btn').addEventListener('click', updateShop);
+        }
+
+        // Global function for shop admin addons
+        window.addShopAddonField = function() {
+            const container = document.getElementById('shop-addons-container');
+            const newAddon = document.createElement('div');
+            newAddon.className = 'addon-item';
+            newAddon.innerHTML = `
+                <input type="text" class="addon-input shop-addon-name" placeholder="Add-on name">
+                <input type="number" step="0.01" class="addon-input shop-addon-price" placeholder="0.00" style="width: 80px;">
+                <button type="button" class="btn-secondary btn-small remove-addon">Remove</button>
+            `;
+            container.appendChild(newAddon);
+        };
+
+        async function loadShopStats() {
+            // Get customers count
+            const { count: customersCount, error: customersError } = await supabase
+                .from('customer_registrations')
+                .select('*', { count: 'exact', head: true })
+                .eq('shop_id', currentShop.id);
+            
+            // Get menu items count
+            const { count: menuCount, error: menuError } = await supabase
+                .from('menu_items')
+                .select('*', { count: 'exact', head: true })
+                .eq('shop_id', currentShop.id);
+            
+            if (!customersError) {
+                document.getElementById('shop-customers-count').textContent = customersCount || 0;
+            }
+            
+            if (!menuError) {
+                document.getElementById('shop-menu-count').textContent = menuCount || 0;
+            }
+        }
+
+        async function loadShopCustomers() {
+            const { data: customers, error } = await supabase
+                .from('customer_registrations')
+                .select('*')
+                .eq('shop_id', currentShop.id)
+                .order('registered_at', { ascending: false });
+            
+            if (error) {
+                console.error("Error loading shop customers:", error);
+                return;
+            }
+            
+            const customersList = document.getElementById('shop-customers-list');
+            customersList.innerHTML = customers.map(customer => `
+                <div class="customer-item">
+                    <div>
+                        <strong>${customer.customer_email}</strong><br>
+                        <small>Registered: ${new Date(customer.registered_at).toLocaleDateString()}</small>
+                    </div>
+                    <button class="btn-danger" onclick="removeCustomer(${customer.id})">Remove</button>
+                </div>
+            `).join('');
+        }
+
+        async function loadShopMenu() {
+            const { data: menuItems, error } = await supabase
+                .from('menu_items')
+                .select('*, menu_item_addons(*)')
+                .eq('shop_id', currentShop.id)
+                .order('category')
+                .order('name');
+            
+            if (error) {
+                console.error("Error loading shop menu:", error);
+                return;
+            }
+            
+            const menuList = document.getElementById('shop-menu-list');
+            menuList.innerHTML = menuItems.map(item => `
+                <div class="customer-item">
+                    <div style="flex: 1;">
+                        <strong>${item.name}</strong> - $${parseFloat(item.price).toFixed(2)}<br>
+                        <small>${item.category} • ${item.description || 'No description'}</small>
+                        ${item.menu_item_addons.length > 0 ? `
+                            <br><small><strong>Add-ons:</strong> ${item.menu_item_addons.map(addon => `${addon.name} ($${addon.price})`).join(', ')}</small>
+                        ` : ''}
+                        ${item.badge ? `<span class="food-badge" style="position: static; display: inline-block; margin-left: 10px;">${item.badge}</span>` : ''}
+                        ${item.rating ? `<span style="margin-left: 10px;">⭐ ${item.rating}</span>` : ''}
+                    </div>
+                    <div class="menu-item-actions">
+                        <button class="btn-secondary" onclick="editMenuItem(${item.id})">Edit</button>
+                        <button class="btn-danger" onclick="deleteMenuItem(${item.id})">Delete</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        async function registerCustomer() {
+            const customerEmail = document.getElementById('customer-email').value;
+            
+            if (!customerEmail) {
+                alert('Please enter customer email');
+                return;
+            }
+            
+            // Validate email format
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(customerEmail)) {
+                alert('Please enter a valid email address');
+                return;
+            }
+            
+            try {
+                const { error } = await supabase
+                    .from('customer_registrations')
+                    .insert([
+                        {
+                            shop_id: currentShop.id,
+                            customer_email: customerEmail
+                        }
+                    ]);
+                
+                if (error) throw error;
+                
+                alert('Customer registered successfully!');
+                document.getElementById('customer-email').value = '';
+                await loadShopCustomers();
+                await loadShopStats();
+                
+            } catch (error) {
+                console.error("Error registering customer:", error);
+                if (error.code === '23505') {
+                    alert('This customer is already registered to your shop');
+                } else {
+                    alert('Error registering customer: ' + error.message);
+                }
+            }
+        }
+
+        async function addMenuItem() {
+            const name = document.getElementById('item-name').value;
+            const description = document.getElementById('item-desc').value;
+            const price = parseFloat(document.getElementById('item-price').value);
+            const category = document.getElementById('item-category').value;
+            const imageUrl = document.getElementById('item-image').value;
+            const badge = document.getElementById('item-badge').value;
+            const rating = document.getElementById('item-rating').value ? parseFloat(document.getElementById('item-rating').value) : null;
+            
+            if (!name || !price || !category) {
+                alert('Name, price, and category are required');
+                return;
+            }
+            
+            // Collect addons
+            const addons = [];
+            const addonNames = document.querySelectorAll('.shop-addon-name');
+            const addonPrices = document.querySelectorAll('.shop-addon-price');
+            
+            for (let i = 0; i < addonNames.length; i++) {
+                if (addonNames[i].value.trim()) {
+                    addons.push({
+                        name: addonNames[i].value.trim(),
+                        price: parseFloat(addonPrices[i].value) || 0
+                    });
+                }
+            }
+            
+            try {
+                const { data: menuItem, error } = await supabase
+                    .from('menu_items')
+                    .insert([
+                        {
+                            shop_id: currentShop.id,
+                            name: name,
+                            description: description,
+                            price: price,
+                            category: category,
+                            image_url: imageUrl || null,
+                            badge: badge || null,
+                            rating: rating
+                        }
+                    ])
+                    .select()
+                    .single();
+                
+                if (error) throw error;
+                
+                // Create addons if any
+                if (addons.length > 0) {
+                    const addonsToInsert = addons.map(addon => ({
+                        menu_item_id: menuItem.id,
+                        name: addon.name,
+                        price: addon.price
+                    }));
+                    
+                    const { error: addonError } = await supabase
+                        .from('menu_item_addons')
+                        .insert(addonsToInsert);
+                    
+                    if (addonError) throw addonError;
+                }
+                
+                alert('Menu item added successfully!');
+                
+                // Reset form
+                document.getElementById('item-name').value = '';
+                document.getElementById('item-desc').value = '';
+                document.getElementById('item-price').value = '';
+                document.getElementById('item-category').value = '';
+                document.getElementById('item-image').value = '';
+                document.getElementById('item-badge').value = '';
+                document.getElementById('item-rating').value = '';
+                
+                // Reset addons
+                const addonsContainer = document.getElementById('shop-addons-container');
+                addonsContainer.innerHTML = `
+                    <div class="addon-item">
+                        <input type="text" class="addon-input shop-addon-name" placeholder="Add-on name">
+                        <input type="number" step="0.01" class="addon-input shop-addon-price" placeholder="0.00" style="width: 80px;">
+                        <button type="button" class="btn-secondary btn-small remove-addon">Remove</button>
+                    </div>
+                `;
+                
+                await loadShopMenu();
+                await loadShopStats();
+                
+            } catch (error) {
+                console.error("Error adding menu item:", error);
+                alert('Error adding menu item: ' + error.message);
+            }
+        }
+
+        async function updateShop() {
+            const name = document.getElementById('settings-shop-name').value;
+            const phone = document.getElementById('settings-shop-phone').value;
+            const email = document.getElementById('settings-shop-email').value;
+            const address = document.getElementById('settings-shop-address').value;
+            
+            if (!name) {
+                alert('Shop name is required');
+                return;
+            }
+            
+            try {
+                const { error } = await supabase
+                    .from('shops')
+                    .update({
+                        name: name,
+                        phone_number: phone,
+                        email: email,
+                        address: address
+                    })
+                    .eq('id', currentShop.id);
+                
+                if (error) throw error;
+                
+                alert('Shop updated successfully!');
+                currentShop.name = name;
+                document.getElementById('shop-admin-title').textContent = name + ' Admin';
+                
+            } catch (error) {
+                console.error("Error updating shop:", error);
+                alert('Error updating shop: ' + error.message);
+            }
+        }
+
+        // Global functions for delete operations
+        window.deleteShop = async function(shopId) {
+            if (!confirm('Are you sure you want to delete this shop? This will remove all associated data.')) {
+                return;
+            }
+            
+            try {
+                const { error } = await supabase
+                    .from('shops')
+                    .delete()
+                    .eq('id', shopId);
+                
+                if (error) throw error;
+                
+                alert('Shop deleted successfully!');
+                await loadAllShops();
+                await loadDevStats();
+                
+            } catch (error) {
+                console.error("Error deleting shop:", error);
+                alert('Error deleting shop: ' + error.message);
+            }
+        };
+
+        window.removeCustomer = async function(registrationId) {
+            if (!confirm('Are you sure you want to remove this customer?')) {
+                return;
+            }
+            
+            try {
+                const { error } = await supabase
+                    .from('customer_registrations')
+                    .delete()
+                    .eq('id', registrationId);
+                
+                if (error) throw error;
+                
+                alert('Customer removed successfully!');
+                await loadShopCustomers();
+                await loadShopStats();
+                
+            } catch (error) {
+                console.error("Error removing customer:", error);
+                alert('Error removing customer: ' + error.message);
+            }
+        };
+
+        window.deleteMenuItem = async function(itemId) {
+            if (!confirm('Are you sure you want to delete this menu item?')) {
+                return;
+            }
+            
+            try {
+                const { error } = await supabase
+                    .from('menu_items')
+                    .delete()
+                    .eq('id', itemId);
+                
+                if (error) throw error;
+                
+                alert('Menu item deleted successfully!');
+                await loadShopMenu();
+                await loadShopStats();
+                
+            } catch (error) {
+                console.error("Error deleting menu item:", error);
+                alert('Error deleting menu item: ' + error.message);
+            }
+        };
+
+        window.editMenuItem = async function(itemId) {
+            // Implementation for editing menu items
+            alert('Edit functionality will be implemented in the next phase');
+        };
+
+        // Admin section loading
+        async function loadDevAdminSection(section) {
+            document.querySelectorAll('#dev-admin-content .admin-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(section).classList.add('active');
+            
+            if (section === 'shop-management') {
+                await loadAllShops();
+            } else if (section === 'customer-management') {
+                await loadAllCustomers();
+            }
+        }
+
+        async function loadShopAdminSection(section) {
+            document.querySelectorAll('#shop-admin-content .admin-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(section).classList.add('active');
+            
+            if (section === 'shop-customers') {
+                await loadShopCustomers();
+            } else if (section === 'shop-menu') {
+                await loadShopMenu();
+            }
+        }
+
+        function showUserView() {
+            document.getElementById('dev-admin-dashboard').classList.remove('active');
+            document.getElementById('shop-admin-dashboard').classList.remove('active');
+            showLandingPage();
+        }
+
+        // Auth Functions
+        function showAuthModal() {
+            document.getElementById('auth-modal-overlay').classList.add('active');
+        }
+
+        function hideAuthModal() {
+            document.getElementById('auth-modal-overlay').classList.remove('active');
+        }
+
+        async function signInWithGoogle() {
+            try {
+                const result = await signInWithPopup(auth, provider);
+                console.log("Google sign in successful:", result.user);
+                hideAuthModal();
+            } catch (error) {
+                console.error("Google sign in error:", error);
+                alert("Error signing in with Google. Please try again.");
+            }
+        }
+
+        async function signOutUser() {
+            try {
+                await signOut(auth);
+                console.log("User signed out");
+            } catch (error) {
+                console.error("Sign out error:", error);
+                alert("Error signing out. Please try again.");
+            }
+        }
+
+        // Initialize the app
+        initApp();
+    </script>
+</body>
+</html>

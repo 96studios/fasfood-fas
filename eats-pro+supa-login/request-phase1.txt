@@ -1,0 +1,27 @@
+Let's proceed with my pdf Phase 1, Developer Admin must be able to add new shops and thier menu, and new shops will also be able to register their suctomers by email so customers can be able to visit the shops menu page. NO FAKE INFORMATION 
+
+You can also add menu data, styles remain in html but menu data for each must be store in supabase, menu data example:
+{
+            id: 1,
+            name: "Classic Beef Burger",
+            description: "Juicy beef patty with fresh lettuce, tomato, and our special signature sauce. Served on a toasted brioche bun.",
+            price: 65.99,
+            image: "https://images.unsplash.com/photo-1551782450-a2132b4ba21d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+            category: "Burgers",
+            addons: ["Extra Cheese", "Bacon", "Avocado", "Extra Sauce"],
+            badge: "Popular",
+            rating: 4.8
+        },
+        {
+            id: 2,
+            name: "Margherita Pizza",
+            description: "Classic pizza with homemade tomato sauce, fresh mozzarella, and basil leaves. Cooked in our wood-fired oven for authentic flavor.",
+            price: 89.99,
+            image: "https://images.unsplash.com/photo-1513104890138-7c749659a591?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80",
+            category: "Pizza",
+            addons: ["Extra Cheese", "Pepperoni", "Mushrooms", "Olives"],
+            rating: 4.7
+        }
+
+
+Existing Created tables:

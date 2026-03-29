@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Fasfood · Complete Dashboard System</title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #f8f9fc;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            overflow-x: hidden;
+        }
+        
+        /* Sidebar Styles */
+        .sidebar {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1e1e2f 0%, #2d2d44 100%);
+            color: white;
+            transition: all 0.3s;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 260px;
+            z-index: 1000;
+        }
+        
+        .sidebar-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .sidebar-header h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin: 0;
+        }
+        
+        .sidebar-header h3 i {
+            color: #f0572d;
+        }
+        
+        .sidebar-menu {
+            padding: 1rem 0;
+        }
+        
+        .sidebar-menu-item {
+            padding: 0.8rem 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .sidebar-menu-item:hover, .sidebar-menu-item.active {
+            background: rgba(240,87,45,0.2);
+            color: white;
+            border-left: 3px solid #f0572d;
+        }
+        
+        .sidebar-menu-item i {
+            width: 24px;
+            font-size: 1.1rem;
+        }
+        
+        /* Main Content */
+        .main-content {
+            margin-left: 260px;
+            padding: 1.5rem;
+            transition: all 0.3s;
+        }
+        
+        /* Top Bar */
+        .top-bar {
+            background: white;
+            border-radius: 1rem;
+            padding: 1rem 1.5rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #f0572d, #ff9248);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        /* Cards */
+        .stat-card {
+            background: white;
+            border-radius: 1rem;
+            padding: 1.2rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-3px);
+        }
+        
+        /* Dashboard Panels */
+        .dashboard-panel {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .dashboard-panel.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Chat Styles */
+        .chat-container {
+            background: white;
+            border-radius: 1rem;
+            height: 600px;
+            display: flex;
+            overflow: hidden;
+        }
+        
+        .chat-sidebar {
+            width: 280px;
+            border-right: 1px solid #e2e8f0;
+            background: #f8fafc;
+        }
+        
+        .chat-topic {
+            padding: 1rem;
+            border-bottom: 1px solid #e2e8f0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .chat-topic:hover, .chat-topic.active {
+            background: white;
+            border-left: 3px solid #f0572d;
+        }
+        
+        .chat-main {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 1rem;
+            overflow-y: auto;
+        }
+        
+        .message {
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 0.8rem;
+        }
+        
+        .message.sent {
+            justify-content: flex-end;
+        }
+        
+        .message-bubble {
+            max-width: 70%;
+            padding: 0.8rem 1rem;
+            border-radius: 1rem;
+            background: #f1f5f9;
+        }
+        
+        .message.sent .message-bubble {
+            background: linear-gradient(135deg, #f0572d, #ff9248);
+            color: white;
+        }
+        
+        /* Table Styles */
+        .table-custom {
+            background: white;
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+        
+        .table-custom th {
+            background: #f8fafc;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        
+        .status-active { background: #d1fae5; color: #065f46; }
+        .status-suspended { background: #fee2e2; color: #991b1b; }
+        .status-paid { background: #d1fae5; color: #065f46; }
+        .status-pending { background: #fed7aa; color: #92400e; }
+        .status-pay-next { background: #e0e7ff; color: #3730a3; }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                position: fixed;
+                z-index: 1050;
+            }
+            .sidebar.show {
+                transform: translateX(0);
+            }
+            .main-content {
+                margin-left: 0;
+            }
+            .menu-toggle {
+                display: block;
+            }
+        }
+        
+        .menu-toggle {
+            display: none;
+            background: #f0572d;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        /* Modal */
+        .modal-custom {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1100;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .modal-custom.active {
+            display: flex;
+        }
+        
+        .modal-content-custom {
+            background: white;
+            border-radius: 1rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .toast-msg {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1e293b;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border-radius: 50px;
+            z-index: 1200;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h3><i class="fas fa-utensils"></i> Fasfood</h3>
+            <p class="small text-white-50 mt-2" id="userRoleBadge">Shop Dashboard</p>
+        </div>
+        <div class="sidebar-menu">
+            <div class="sidebar-menu-item" data-panel="menu">
+                <i class="fas fa-utensils"></i>
+                <span>Menu Registration</span>
+            </div>
+            <div class="sidebar-menu-item" data-panel="helpdesk">
+                <i class="fas fa-headset"></i>
+                <span>Help Desk</span>
+            </div>
+            <div class="sidebar-menu-item" data-panel="payments">
+                <i class="fas fa-credit-card"></i>
+                <span>Payments</span>
+            </div>
+            <div class="sidebar-menu-item" data-panel="updates">
+                <i class="fas fa-bullhorn"></i>
+                <span>Updates</span>
+            </div>
+            <div class="sidebar-menu-item admin-only" data-panel="admin" style="display: none;">
+                <i class="fas fa-chart-line"></i>
+                <span>Admin Dashboard</span>
+            </div>
+        </div>
+        <div class="position-absolute bottom-0 p-3 w-100">
+            <div class="sidebar-menu-item" id="switchRoleBtn">
+                <i class="fas fa-exchange-alt"></i>
+                <span>Switch to Admin View</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i> Menu</button>
+        
+        <div class="top-bar">
+            <h4 class="mb-0" id="pageTitle">Menu Registration</h4>
+            <div class="user-info">
+                <i class="fas fa-bell text-muted"></i>
+                <div class="avatar" id="userAvatar">S</div>
+                <div>
+                    <strong id="userName">Spice Route Kitchen</strong>
+                    <p class="small text-muted mb-0" id="userStatus">Status: Active</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Dashboard Panels -->
+        <div id="menuPanel" class="dashboard-panel active">
+            <!-- This will load the menu registration HTML content -->
+            <div id="menuRegistrationContent"></div>
+        </div>
+
+        <div id="helpdeskPanel" class="dashboard-panel">
+            <h5 class="mb-3"><i class="fas fa-headset text-primary"></i> Help Desk Support</h5>
+            <div class="chat-container">
+                <div class="chat-sidebar">
+                    <div class="p-3 border-bottom">
+                        <h6 class="mb-0">Support Topics</h6>
+                        <small class="text-muted">Choose a topic</small>
+                    </div>
+                    <div id="chatTopics"></div>
+                </div>
+                <div class="chat-main">
+                    <div class="border-bottom p-3" id="currentTopicTitle">
+                        <strong>Select a topic to start conversation</strong>
+                    </div>
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="text-center text-muted p-4">Select a topic to view conversation</div>
+                    </div>
+                    <div class="border-top p-3">
+                        <div class="input-group">
+                            <input type="text" class="form-control" id="messageInput" placeholder="Type your message...">
+                            <button class="btn btn-primary" id="sendMessageBtn"><i class="fas fa-paper-plane"></i> Send</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="paymentsPanel" class="dashboard-panel">
+            <h5 class="mb-3"><i class="fas fa-credit-card text-success"></i> Payment Dashboard</h5>
+            <div class="stat-card">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="text-center p-3">
+                            <h3 id="monthlyAmount">R0</h3>
+                            <small class="text-muted">Monthly Subscription</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center p-3">
+                            <h3 id="paymentStatus">-</h3>
+                            <small class="text-muted">Payment Status</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="text-center p-3">
+                            <h3 id="dueDate">-</h3>
+                            <small class="text-muted">Next Due Date</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="table-custom p-3">
+                <h6>Payment History</h6>
+                <table class="table table-sm" id="paymentHistoryTable">
+                    <thead>
+                        <tr><th>Date</th><th>Amount</th><th>Status</th><th>Receipt</th></tr>
+                    </thead>
+                    <tbody id="paymentHistoryBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="updatesPanel" class="dashboard-panel">
+            <h5 class="mb-3"><i class="fas fa-bullhorn text-warning"></i> Platform Updates</h5>
+            <div id="updatesList"></div>
+        </div>
+
+        <div id="adminPanel" class="dashboard-panel">
+            <h5 class="mb-3"><i class="fas fa-chart-line text-danger"></i> Admin Dashboard</h5>
+            <ul class="nav nav-tabs mb-3" id="adminTabs">
+                <li class="nav-item"><button class="nav-link active" data-tab="shops">Registered Shops</button></li>
+                <li class="nav-item"><button class="nav-link" data-tab="payments-admin">Shop Payments</button></li>
+                <li class="nav-item"><button class="nav-link" data-tab="staff">Staff Management</button></li>
+            </ul>
+            <div id="shopsTab" class="admin-tab-content active">
+                <div class="mb-3">
+                    <select id="shopFilter" class="form-select w-auto d-inline-block">
+                        <option value="all">All Shops</option>
+                        <option value="active">Active</option>
+                        <option value="suspended">Suspended</option>
+                        <option value="pay-next">Pay Next Month</option>
+                        <option value="paid">Paid</option>
+                        <option value="not-paid">Not Paid</option>
+                    </select>
+                    <button class="btn btn-sm btn-primary" id="refreshShopsBtn"><i class="fas fa-sync"></i> Refresh</button>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-custom">
+                        <thead><tr><th>Shop</th><th>Owner</th><th>Menu Items</th><th>Status</th><th>Payment Status</th><th>Actions</th></tr></thead>
+                        <tbody id="shopsTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="paymentsAdminTab" class="admin-tab-content">
+                <div class="table-responsive">
+                    <table class="table table-custom">
+                        <thead><tr><th>Shop</th><th>Monthly Amount</th><th>Due Date</th><th>Payment Status</th><th>Actions</th></tr></thead>
+                        <tbody id="paymentsAdminBody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div id="staffTab" class="admin-tab-content">
+                <button class="btn btn-primary mb-3" id="addStaffBtn"><i class="fas fa-plus"></i> Add Staff Account</button>
+                <div class="table-responsive">
+                    <table class="table table-custom">
+                        <thead><tr><th>Name</th><th>Department</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead>
+                        <tbody id="staffTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for staff creation -->
+    <div id="staffModal" class="modal-custom">
+        <div class="modal-content-custom p-4">
+            <h5>Add Staff Account</h5>
+            <input type="text" id="staffName" class="form-control mb-2" placeholder="Staff Name">
+            <select id="staffDept" class="form-control mb-2">
+                <option value="Support">Support</option>
+                <option value="Finance">Finance</option>
+                <option value="How to">How to</option>
+                <option value="Report">Report</option>
+                <option value="Tech issue">Tech issue</option>
+            </select>
+            <input type="email" id="staffEmail" class="form-control mb-2" placeholder="Email">
+            <div class="d-flex gap-2">
+                <button class="btn btn-primary" id="saveStaffBtn">Save</button>
+                <button class="btn btn-secondary" id="closeStaffModal">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global Data Store
+        let shops = [];
+        let staffAccounts = [];
+        let currentUserRole = 'shop'; // 'shop' or 'admin'
+        let currentShopId = 'shop_1';
+        let chatMessages = {
+            Support: [],
+            Finance: [],
+            'How to': [],
+            Report: [],
+            'Tech issue': []
+        };
+        let currentChatTopic = 'Support';
+        
+        // Initialize Demo Data
+        function initData() {
+            shops = [
+                { id: 'shop_1', name: 'Spice Route Kitchen', owner: 'Thabo Mokoena', phone: '0712345678', email: 'spice@example.com', address: '12 Main St, Cape Town', menuItems: 12, status: 'active', paymentStatus: 'paid', monthlyAmount: 210, dueDate: '2026-04-15', registrationDate: '2026-02-15', tillEnabled: true },
+                { id: 'shop_2', name: 'Burger Palace', owner: 'Sarah Johnson', phone: '0823456789', email: 'burger@example.com', address: '45 Queen St, Joburg', menuItems: 8, status: 'active', paymentStatus: 'pay-next', monthlyAmount: 150, dueDate: '2026-04-01', registrationDate: '2026-03-01', tillEnabled: false },
+                { id: 'shop_3', name: 'Mama\'s Kitchen', owner: 'Nomsa Dlamini', phone: '0734567890', email: 'mama@example.com', address: '78 Church St, Durban', menuItems: 15, status: 'suspended', paymentStatus: 'not-paid', monthlyAmount: 225, dueDate: '2026-03-10', registrationDate: '2026-01-10', tillEnabled: true },
+                { id: 'shop_4', name: 'Pizza Heaven', owner: 'Marco Rossi', phone: '0745678901', email: 'pizza@example.com', address: '23 Beach Rd, PE', menuItems: 10, status: 'active', paymentStatus: 'paid', monthlyAmount: 150, dueDate: '2026-04-20', registrationDate: '2026-02-20', tillEnabled: false },
+                { id: 'shop_5', name: 'Wings & Things', owner: 'James Ndlovu', phone: '0767890123', email: 'wings@example.com', address: '90 Long St, Pretoria', menuItems: 20, status: 'active', paymentStatus: 'not-paid', monthlyAmount: 300, dueDate: '2026-03-25', registrationDate: '2026-01-25', tillEnabled: true }
+            ];
+            
+            staffAccounts = [
+                { id: 'staff_1', name: 'Sarah Support', department: 'Support', email: 'sarah@fasfood.co.za', status: 'active' },
+                { id: 'staff_2', name: 'John Finance', department: 'Finance', email: 'john@fasfood.co.za', status: 'active' },
+                { id: 'staff_3', name: 'Mike Tech', department: 'Tech issue', email: 'mike@fasfood.co.za', status: 'active' }
+            ];
+            
+            // Initialize chat messages
+            chatMessages['Support'] = [
+                { sender: 'staff', message: 'Hello! How can we help you today?', timestamp: new Date().toISOString() },
+                { sender: 'shop', message: 'I need help with my menu setup.', timestamp: new Date().toISOString() }
+            ];
+            chatMessages['Finance'] = [
+                { sender: 'staff', message: 'Welcome to Finance support. How can we assist?', timestamp: new Date().toISOString() }
+            ];
+            chatMessages['How to'] = [
+                { sender: 'staff', message: 'Need help with anything? Check our tutorials!', timestamp: new Date().toISOString() }
+            ];
+            chatMessages['Report'] = [
+                { sender: 'staff', message: 'Report any issues here.', timestamp: new Date().toISOString() }
+            ];
+            chatMessages['Tech issue'] = [
+                { sender: 'staff', message: 'Technical support team here. Describe your issue.', timestamp: new Date().toISOString() }
+            ];
+            
+            // Set current shop data
+            updateShopDashboard();
+        }
+        
+        function updateShopDashboard() {
+            const shop = shops.find(s => s.id === currentShopId);
+            if (shop) {
+                document.getElementById('monthlyAmount').innerHTML = `R${shop.monthlyAmount}`;
+                let statusText = shop.paymentStatus === 'paid' ? '✅ Paid' : (shop.paymentStatus === 'pay-next' ? '📅 Pay Next Month' : '⚠️ Overdue');
+                document.getElementById('paymentStatus').innerHTML = statusText;
+                document.getElementById('dueDate').innerHTML = shop.dueDate;
+                document.getElementById('userName').innerHTML = shop.name;
+                document.getElementById('userAvatar').innerHTML = shop.name.charAt(0);
+                document.getElementById('userStatus').innerHTML = `Status: ${shop.status === 'active' ? 'Active' : 'Suspended'}`;
+                
+                // Payment history
+                const historyBody = document.getElementById('paymentHistoryBody');
+                historyBody.innerHTML = `
+                    <tr><td>2026-03-15</td><td>R${shop.monthlyAmount}</td><td><span class="status-badge status-paid">Paid</span></td><td><a href="#">Download</a></td></tr>
+                    <tr><td>2026-02-15</td><td>R${shop.monthlyAmount}</td><td><span class="status-badge status-paid">Paid</span></td><td><a href="#">Download</a></td></tr>
+                    <tr><td>2026-01-15</td><td>R0</td><td><span class="status-badge status-pay-next">First Month Free</span></td><td>-</td></tr>
+                `;
+            }
+        }
+        
+        function renderShopsTable(filter = 'all') {
+            let filtered = shops;
+            if (filter === 'active') filtered = shops.filter(s => s.status === 'active');
+            else if (filter === 'suspended') filtered = shops.filter(s => s.status === 'suspended');
+            else if (filter === 'pay-next') filtered = shops.filter(s => s.paymentStatus === 'pay-next');
+            else if (filter === 'paid') filtered = shops.filter(s => s.paymentStatus === 'paid');
+            else if (filter === 'not-paid') filtered = shops.filter(s => s.paymentStatus === 'not-paid');
+            
+            const tbody = document.getElementById('shopsTableBody');
+            tbody.innerHTML = filtered.map(shop => `
+                <tr>
+                    <td><strong>${shop.name}</strong><br><small>${shop.email}</small></td>
+                    <td>${shop.owner}<br><small>${shop.phone}</small></td>
+                    <td>${shop.menuItems} items</td>
+                    <td><span class="status-badge ${shop.status === 'active' ? 'status-active' : 'status-suspended'}">${shop.status === 'active' ? 'Active' : 'Suspended'}</span></td>
+                    <td><span class="status-badge ${shop.paymentStatus === 'paid' ? 'status-paid' : (shop.paymentStatus === 'pay-next' ? 'status-pay-next' : 'status-pending')}">${shop.paymentStatus === 'paid' ? 'Paid' : (shop.paymentStatus === 'pay-next' ? 'Pay Next Month' : 'Not Paid')}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-outline-primary" onclick="viewShopDetails('${shop.id}')"><i class="fas fa-eye"></i></button>
+                        <button class="btn btn-sm btn-outline-${shop.status === 'active' ? 'danger' : 'success'}" onclick="toggleShopStatus('${shop.id}')">${shop.status === 'active' ? 'Suspend' : 'Activate'}</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function renderPaymentsAdminTable() {
+            const tbody = document.getElementById('paymentsAdminBody');
+            tbody.innerHTML = shops.map(shop => `
+                <tr>
+                    <td><strong>${shop.name}</strong></td>
+                    <td><input type="number" class="form-control form-control-sm" id="amount_${shop.id}" value="${shop.monthlyAmount}" style="width: 100px;"></td>
+                    <td><input type="date" class="form-control form-control-sm" id="date_${shop.id}" value="${shop.dueDate}"></td>
+                    <td><span class="status-badge ${shop.paymentStatus === 'paid' ? 'status-paid' : (shop.paymentStatus === 'pay-next' ? 'status-pay-next' : 'status-pending')}">${shop.paymentStatus}</span></td>
+                    <td>
+                        <button class="btn btn-sm btn-success" onclick="updatePayment('${shop.id}')"><i class="fas fa-save"></i> Update</button>
+                        <select class="form-control form-control-sm d-inline-block w-auto" id="status_${shop.id}" onchange="changePaymentStatus('${shop.id}', this.value)">
+                            <option value="paid" ${shop.paymentStatus === 'paid' ? 'selected' : ''}>Mark Paid</option>
+                            <option value="pay-next" ${shop.paymentStatus === 'pay-next' ? 'selected' : ''}>Pay Next Month</option>
+                            <option value="not-paid" ${shop.paymentStatus === 'not-paid' ? 'selected' : ''}>Not Paid</option>
+                        </select>
+                    </td>
+                </tr>
+            `).join('');
+        }
+        
+        function renderStaffTable() {
+            const tbody = document.getElementById('staffTableBody');
+            tbody.innerHTML = staffAccounts.map(staff => `
+                <tr>
+                    <td>${staff.name}</td>
+                    <td><span class="badge bg-info">${staff.department}</span></td>
+                    <td>${staff.email}</td>
+                    <td><span class="status-badge status-active">Active</span></td>
+                    <td><button class="btn btn-sm btn-danger" onclick="removeStaff('${staff.id}')"><i class="fas fa-trash"></i></button></td>
+                </tr>
+            `).join('');
+        }
+        
+        function renderUpdates() {
+            const updates = [
+                { date: '2026-03-27', title: 'New Menu Features', content: 'You can now add unlimited extra add-ons with pricing control!' },
+                { date: '2026-03-20', title: 'Payment System Update', content: 'New payment tracking system launched. Check your payment status anytime.' },
+                { date: '2026-03-15', title: 'Help Desk Upgrade', content: 'Multi-department support now available. Get help faster!' }
+            ];
+            const updatesDiv = document.getElementById('updatesList');
+            updatesDiv.innerHTML = updates.map(up => `
+                <div class="stat-card">
+                    <div class="d-flex justify-content-between">
+                        <strong><i class="fas fa-newspaper"></i> ${up.title}</strong>
+                        <small class="text-muted">${up.date}</small>
+                    </div>
+                    <p class="mt-2 mb-0">${up.content}</p>
+                </div>
+            `).join('');
+        }
+        
+        function renderChatTopics() {
+            const topics = ['Support', 'Finance', 'How to', 'Report', 'Tech issue'];
+            const topicsDiv = document.getElementById('chatTopics');
+            topicsDiv.innerHTML = topics.map(topic => `
+                <div class="chat-topic ${topic === currentChatTopic ? 'active' : ''}" data-topic="${topic}">
+                    <i class="fas fa-${topic === 'Support' ? 'headset' : (topic === 'Finance' ? 'chart-line' : (topic === 'How to' ? 'book' : (topic === 'Report' ? 'flag' : 'microchip')))}"></i>
+                    <strong>${topic}</strong><br>
+                    <small class="text-muted">Click to chat</small>
+                </div>
+            `).join('');
+            
+            document.querySelectorAll('.chat-topic').forEach(el => {
+                el.addEventListener('click', () => {
+                    currentChatTopic = el.dataset.topic;
+                    renderChatTopics();
+                    renderChatMessages();
+                    document.getElementById('currentTopicTitle').innerHTML = `<strong><i class="fas fa-comment"></i> ${currentChatTopic} Department</strong>`;
+                });
+            });
+        }
+        
+        function renderChatMessages() {
+            const messagesDiv = document.getElementById('chatMessages');
+            const msgs = chatMessages[currentChatTopic] || [];
+            messagesDiv.innerHTML = msgs.map(msg => `
+                <div class="message ${msg.sender === 'shop' ? 'sent' : 'received'}">
+                    <div class="message-bubble">
+                        <strong>${msg.sender === 'shop' ? 'You' : currentChatTopic}</strong><br>
+                        ${msg.message}
+                        <div class="small mt-1 opacity-50">${new Date(msg.timestamp).toLocaleTimeString()}</div>
+                    </div>
+                </div>
+            `).join('');
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            if (!message) return;
+            
+            chatMessages[currentChatTopic].push({
+                sender: 'shop',
+                message: message,
+                timestamp: new Date().toISOString()
+            });
+            
+            // Auto-reply from staff (simulate)
+            setTimeout(() => {
+                chatMessages[currentChatTopic].push({
+                    sender: 'staff',
+                    message: `Thank you for your message. Our ${currentChatTopic} team will get back to you shortly.`,
+                    timestamp: new Date().toISOString()
+                });
+                renderChatMessages();
+            }, 1000);
+            
+            renderChatMessages();
+            input.value = '';
+        }
+        
+        // Admin Functions
+        window.viewShopDetails = (shopId) => {
+            const shop = shops.find(s => s.id === shopId);
+            alert(`Shop Details:\nName: ${shop.name}\nOwner: ${shop.owner}\nPhone: ${shop.phone}\nEmail: ${shop.email}\nAddress: ${shop.address}\nMenu Items: ${shop.menuItems}\nStatus: ${shop.status}\nPayment: ${shop.paymentStatus}`);
+        };
+        
+        window.toggleShopStatus = (shopId) => {
+            const shop = shops.find(s => s.id === shopId);
+            shop.status = shop.status === 'active' ? 'suspended' : 'active';
+            renderShopsTable(document.getElementById('shopFilter').value);
+            showToast(`Shop ${shop.name} ${shop.status === 'active' ? 'activated' : 'suspended'}`);
+        };
+        
+        window.updatePayment = (shopId) => {
+            const shop = shops.find(s => s.id === shopId);
+            const newAmount = document.getElementById(`amount_${shopId}`).value;
+            const newDate = document.getElementById(`date_${shopId}`).value;
+            shop.monthlyAmount = parseFloat(newAmount);
+            shop.dueDate = newDate;
+            renderPaymentsAdminTable();
+            if (shop.id === currentShopId) updateShopDashboard();
+            showToast(`Payment details updated for ${shop.name}`);
+        };
+        
+        window.changePaymentStatus = (shopId, status) => {
+            const shop = shops.find(s => s.id === shopId);
+            shop.paymentStatus = status;
+            renderPaymentsAdminTable();
+            renderShopsTable(document.getElementById('shopFilter').value);
+            if (shop.id === currentShopId) updateShopDashboard();
+            showToast(`Payment status changed to ${status} for ${shop.name}`);
+        };
+        
+        window.removeStaff = (staffId) => {
+            staffAccounts = staffAccounts.filter(s => s.id !== staffId);
+            renderStaffTable();
+            showToast('Staff account removed');
+        };
+        
+        function addStaff() {
+            const name = document.getElementById('staffName').value;
+            const dept = document.getElementById('staffDept').value;
+            const email = document.getElementById('staffEmail').value;
+            if (!name || !email) return;
+            staffAccounts.push({
+                id: `staff_${Date.now()}`,
+                name: name,
+                department: dept,
+                email: email,
+                status: 'active'
+            });
+            renderStaffTable();
+            document.getElementById('staffModal').classList.remove('active');
+            showToast('Staff account created');
+        }
+        
+        function showToast(msg) {
+            const toast = document.createElement('div');
+            toast.className = 'toast-msg';
+            toast.innerHTML = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        // Navigation
+        function switchPanel(panelId) {
+            document.querySelectorAll('.dashboard-panel').forEach(p => p.classList.remove('active'));
+            document.getElementById(panelId).classList.add('active');
+            document.querySelectorAll('.sidebar-menu-item').forEach(item => item.classList.remove('active'));
+            
+            if (panelId === 'adminPanel') {
+                renderShopsTable('all');
+                renderPaymentsAdminTable();
+                renderStaffTable();
+            } else if (panelId === 'helpdeskPanel') {
+                renderChatTopics();
+                renderChatMessages();
+            } else if (panelId === 'updatesPanel') {
+                renderUpdates();
+            } else if (panelId === 'paymentsPanel') {
+                updateShopDashboard();
+            }
+        }
+        
+        // Event Listeners
+        document.getElementById('sendMessageBtn').addEventListener('click', sendMessage);
+        document.getElementById('messageInput').addEventListener('keypress', (e) => { if (e.key === 'Enter') sendMessage(); });
+        document.getElementById('refreshShopsBtn').addEventListener('click', () => renderShopsTable(document.getElementById('shopFilter').value));
+        document.getElementById('shopFilter').addEventListener('change', (e) => renderShopsTable(e.target.value));
+        document.getElementById('addStaffBtn').addEventListener('click', () => document.getElementById('staffModal').classList.add('active'));
+        document.getElementById('saveStaffBtn').addEventListener('click', addStaff);
+        document.getElementById('closeStaffModal').addEventListener('click', () => document.getElementById('staffModal').classList.remove('active'));
+        
+        document.querySelectorAll('.sidebar-menu-item[data-panel]').forEach(item => {
+            item.addEventListener('click', () => {
+                const panel = item.dataset.panel;
+                const panelId = panel === 'menu' ? 'menuPanel' : 
+                               (panel === 'helpdesk' ? 'helpdeskPanel' :
+                               (panel === 'payments' ? 'paymentsPanel' :
+                               (panel === 'updates' ? 'updatesPanel' : 'adminPanel')));
+                switchPanel(panelId);
+                document.getElementById('pageTitle').innerText = item.querySelector('span').innerText;
+                if (window.innerWidth <= 768) document.getElementById('sidebar').classList.remove('show');
+            });
+        });
+        
+        document.getElementById('switchRoleBtn').addEventListener('click', () => {
+            currentUserRole = currentUserRole === 'shop' ? 'admin' : 'shop';
+            const adminItems = document.querySelectorAll('.admin-only');
+            adminItems.forEach(item => item.style.display = currentUserRole === 'admin' ? 'block' : 'none');
+            document.getElementById('userRoleBadge').innerHTML = currentUserRole === 'admin' ? 'Admin Dashboard' : 'Shop Dashboard';
+            if (currentUserRole === 'admin') {
+                switchPanel('adminPanel');
+                document.getElementById('pageTitle').innerText = 'Admin Dashboard';
+                renderShopsTable('all');
+                renderPaymentsAdminTable();
+                renderStaffTable();
+            } else {
+                switchPanel('menuPanel');
+                document.getElementById('pageTitle').innerText = 'Menu Registration';
+            }
+        });
+        
+        document.getElementById('menuToggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('show');
+        });
+        
+        // Tab switching for admin
+        document.querySelectorAll('[data-tab]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.admin-tab-content').forEach(tab => tab.classList.remove('active'));
+                document.getElementById(`${btn.dataset.tab}Tab`).classList.add('active');
+                document.querySelectorAll('[data-tab]').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+        
+        // Load menu registration content (simulate)
+        document.getElementById('menuRegistrationContent').innerHTML = `
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i> Menu Registration Module
+                <hr>
+                <p>Your menu registration form would appear here with all menu items, add-ons, and pricing.</p>
+                <p><strong>Current Menu Items:</strong> ${shops.find(s => s.id === currentShopId)?.menuItems || 0} items</p>
+                <button class="btn btn-primary" onclick="showToast('Menu registration module integrated - full menu editor available')">Edit Menu</button>
+            </div>
+        `;
+        
+        // Initialize
+        initData();
+        renderUpdates();
+    </script>
+</body>
+</html>

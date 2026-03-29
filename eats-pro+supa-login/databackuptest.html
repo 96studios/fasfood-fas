@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Supabase Backup</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #FF7B31;
+        }
+        button {
+            background: #FF7B31;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #e5671f;
+        }
+        pre {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            overflow: auto;
+            max-height: 300px;
+        }
+        .success { color: green; }
+        .error { color: red; }
+        #status {
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><i class="fas fa-database"></i> Supabase Backup to Firestore</h1>
+        
+        <div>
+            <button onclick="testFirestoreConnection()">
+                <i class="fas fa-plug"></i> 1. Test Firestore Connection
+            </button>
+            
+            <button onclick="createTestBackup()">
+                <i class="fas fa-flask"></i> 2. Create Test Backup
+            </button>
+            
+            <button onclick="runFullBackup()">
+                <i class="fas fa-cloud-upload-alt"></i> 3. Run Full Backup
+            </button>
+            
+            <button onclick="viewBackups()">
+                <i class="fas fa-eye"></i> 4. View Backups
+            </button>
+        </div>
+        
+        <div id="status"></div>
+        <div id="output"></div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-app.js";
+        import { 
+            getFirestore, 
+            collection, 
+            doc, 
+            setDoc, 
+            getDocs,
+            getDoc,
+            serverTimestamp,
+            query,
+            orderBy,
+            limit
+        } from "https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore.js";
+
+        // YOUR EXISTING FIREBASE CONFIG
+        const firebaseConfig = {
+            apiKey: "AIzaSyAS1KZW72c86Eh7clg_EkSO2cyKsm3qu1w",
+            authDomain: "easyeat-707db.firebaseapp.com",
+            projectId: "easyeat-707db",
+            storageBucket: "easyeat-707db.firebasestorage.app",
+            messagingSenderId: "69348807843",
+            appId: "1:69348807843:web:05d6028f58fcca8f3a1b16"
+        };
+
+        // YOUR EXISTING SUPABASE CONFIG
+        const supabaseUrl = 'https://izflainnlqyjixysdcgj.supabase.co';
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml6ZmxhaW5ubHF5aml4eXNkY2dqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjA4NjYwNzAsImV4cCI6MjA3NjQ0MjA3MH0.d_doGnMm94ELlx6GrhVq8vSKgXZ_KvXCT-uWsEAPX8U';
+        
+        // Initialize
+        const app = initializeApp(firebaseConfig);
+        const firestore = getFirestore(app);
+        const supabase = window.supabase.createClient(supabaseUrl, supabaseKey);
+
+        // UI Elements
+        const statusDiv = document.getElementById('status');
+        const outputDiv = document.getElementById('output');
+
+        function showStatus(message, type = 'info') {
+            statusDiv.innerHTML = message;
+            statusDiv.className = type;
+            console.log(message);
+        }
+
+        function showOutput(data) {
+            outputDiv.innerHTML = '<pre>' + JSON.stringify(data, null, 2) + '</pre>';
+        }
+
+        // TEST 1: Check Firestore connection
+        window.testFirestoreConnection = async function() {
+            try {
+                showStatus('Testing Firestore connection...', 'info');
+                
+                // Try to create a test collection
+                const testRef = doc(collection(firestore, '_test_connection'), 'test');
+                await setDoc(testRef, {
+                    timestamp: serverTimestamp(),
+                    message: 'Connection test',
+                    success: true
+                });
+                
+                showStatus('✅ Firestore is connected and working! Check your Firebase console to see the "_test_connection" collection.', 'success');
+                
+                // Give them the direct link to Firestore
+                const projectId = firebaseConfig.projectId;
+                outputDiv.innerHTML = `
+                    <div style="background: #e7f3ff; padding: 15px; border-radius: 5px;">
+                        <strong>🔗 Direct link to your Firestore:</strong><br>
+                        <a href="https://console.firebase.google.com/project/${projectId}/firestore/data" target="_blank">
+                            https://console.firebase.google.com/project/${projectId}/firestore/data
+                        </a>
+                        <br><br>
+                        <strong>📁 Look for these collections:</strong>
+                        <ul>
+                            <li><code>_test_connection</code> - should appear now</li>
+                            <li><code>backups</code> - will appear after backup</li>
+                        </ul>
+                    </div>
+                `;
+                
+            } catch (error) {
+                showStatus('❌ Firestore connection failed: ' + error.message, 'error');
+                outputDiv.innerHTML = `<pre class="error">${error.stack}</pre>`;
+            }
+        };
+
+        // TEST 2: Create a simple test backup
+        window.createTestBackup = async function() {
+            try {
+                showStatus('Creating test backup...', 'info');
+                
+                // Simple test data
+                const testData = {
+                    message: 'This is a test backup',
+                    timestamp: new Date().toISOString(),
+                    randomNumber: Math.random(),
+                    tables: ['shops', 'orders', 'customers']
+                };
+                
+                // Save to Firestore
+                const backupId = 'test_' + Date.now();
+                const backupRef = doc(collection(firestore, 'backups'), backupId);
+                
+                await setDoc(backupRef, {
+                    id: backupId,
+                    timestamp: serverTimestamp(),
+                    type: 'test',
+                    status: 'success',
+                    data: testData,
+                    message: 'Test backup successful'
+                });
+                
+                showStatus(`✅ Test backup created with ID: ${backupId}`, 'success');
+                
+                // Show where to find it
+                outputDiv.innerHTML = `
+                    <div style="background: #d4edda; padding: 15px; border-radius: 5px;">
+                        <strong>✅ Test backup saved successfully!</strong><br><br>
+                        <strong>Backup ID:</strong> ${backupId}<br>
+                        <strong>Collection:</strong> backups<br>
+                        <strong>Document ID:</strong> ${backupId}<br><br>
+                        <a href="https://console.firebase.google.com/project/${firebaseConfig.projectId}/firestore/data/~2Fbackups~2F${backupId}" target="_blank">
+                            🔗 Click here to view this backup in Firebase Console
+                        </a>
+                    </div>
+                `;
+                
+            } catch (error) {
+                showStatus('❌ Test backup failed: ' + error.message, 'error');
+                outputDiv.innerHTML = `<pre class="error">${error.stack}</pre>`;
+            }
+        };
+
+        // TEST 3: Run actual Supabase backup
+        window.runFullBackup = async function() {
+            try {
+                showStatus('Starting full Supabase backup...', 'info');
+                
+                // Get some data from Supabase
+                showStatus('Fetching shops from Supabase...', 'info');
+                const { data: shops, error: shopsError } = await supabase
+                    .from('shops')
+                    .select('*')
+                    .limit(5); // Just get 5 for testing
+                
+                if (shopsError) throw shopsError;
+                
+                showStatus(`Found ${shops?.length || 0} shops`, 'info');
+                
+                // Get orders
+                const { data: orders, error: ordersError } = await supabase
+                    .from('orders')
+                    .select('*')
+                    .limit(10);
+                
+                if (ordersError) throw ordersError;
+                
+                // Create backup object
+                const backupData = {
+                    shops: shops || [],
+                    orders: orders || [],
+                    timestamp: new Date().toISOString(),
+                    stats: {
+                        shopCount: shops?.length || 0,
+                        orderCount: orders?.length || 0
+                    }
+                };
+                
+                // Save to Firestore
+                const backupId = 'backup_' + Date.now();
+                const backupRef = doc(collection(firestore, 'backups'), backupId);
+                
+                await setDoc(backupRef, {
+                    id: backupId,
+                    timestamp: serverTimestamp(),
+                    type: 'full',
+                    status: 'success',
+                    data: backupData,
+                    stats: {
+                        shops: shops?.length || 0,
+                        orders: orders?.length || 0
+                    }
+                });
+                
+                showStatus(`✅ Full backup created with ID: ${backupId}`, 'success');
+                
+                // Show summary
+                outputDiv.innerHTML = `
+                    <div style="background: #d4edda; padding: 15px; border-radius: 5px;">
+                        <h3>✅ Backup Successful!</h3>
+                        <p><strong>Backup ID:</strong> ${backupId}</p>
+                        <p><strong>Shops backed up:</strong> ${shops?.length || 0}</p>
+                        <p><strong>Orders backed up:</strong> ${orders?.length || 0}</p>
+                        <hr>
+                        <p><strong>📁 Collection:</strong> backups</p>
+                        <p><strong>📄 Document:</strong> ${backupId}</p>
+                        <a href="https://console.firebase.google.com/project/${firebaseConfig.projectId}/firestore/data/~2Fbackups~2F${backupId}" target="_blank">
+                            🔗 Click here to view in Firebase Console
+                        </a>
+                    </div>
+                `;
+                
+            } catch (error) {
+                showStatus('❌ Full backup failed: ' + error.message, 'error');
+                outputDiv.innerHTML = `<pre class="error">${error.stack}</pre>`;
+            }
+        };
+
+        // TEST 4: View existing backups
+        window.viewBackups = async function() {
+            try {
+                showStatus('Fetching backups from Firestore...', 'info');
+                
+                const backupsRef = collection(firestore, 'backups');
+                const q = query(backupsRef, orderBy('timestamp', 'desc'), limit(10));
+                const snapshot = await getDocs(q);
+                
+                if (snapshot.empty) {
+                    outputDiv.innerHTML = `
+                        <div style="background: #fff3cd; padding: 15px; border-radius: 5px;">
+                            <strong>⚠️ No backups found in Firestore!</strong><br><br>
+                            <p>This could mean:</p>
+                            <ol>
+                                <li>You haven't run a backup yet - click "Create Test Backup" first</li>
+                                <li>Firestore database might not be created - check your Firebase Console</li>
+                                <li>The backups collection doesn't exist yet - it will be created automatically when you save first backup</li>
+                            </ol>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                let backups = [];
+                snapshot.forEach(doc => {
+                    backups.push({
+                        id: doc.id,
+                        ...doc.data()
+                    });
+                });
+                
+                showOutput(backups);
+                
+                // Also show Firebase console link
+                outputDiv.innerHTML += `
+                    <br>
+                    <a href="https://console.firebase.google.com/project/${firebaseConfig.projectId}/firestore/data" target="_blank">
+                        🔗 Click here to view all in Firebase Console
+                    </a>
+                `;
+                
+            } catch (error) {
+                showStatus('❌ Failed to fetch backups: ' + error.message, 'error');
+                outputDiv.innerHTML = `<pre class="error">${error.stack}</pre>`;
+            }
+        };
+
+        // Auto-run test on page load
+        setTimeout(() => {
+            showStatus('Ready! Click "Test Firestore Connection" to begin.', 'info');
+        }, 500);
+
+    </script>
+</body>
+</html>

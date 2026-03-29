@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Easyeats · Shop Manual</title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #fffaf500;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        /* fixed top bar - EXACT same as landing page */
+        .top-nav-bar {
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 1.5rem;
+            width: 100%;
+            padding: 0.75rem 1.5rem;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            position: fixed;
+            top: 0px;
+            left: -20px;
+            z-index: 1100;
+            flex-wrap: wrap;
+        }
+        .nav-links {
+            display: flex;
+            gap: 1.8rem;
+            font-weight: 0;
+            color: #1e1e2f;
+            transition: 0.2s ease;
+        }
+        .nav-links a {
+            text-decoration: none;
+            color: #2b2b3b;
+            font-size: 0.9rem;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+        .nav-links a:hover {
+            color: #f0572d;
+        }
+        .nav-links a.active {
+            color: #f0572d;
+            font-weight: 600;
+        }
+        .hamburger-icon {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 24px;
+            height: 18px;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            padding: 0;
+            z-index: 1200;
+        }
+        .hamburger-icon span {
+            width: 100%;
+            height: 3px;
+            background-color: #1e1e2f;
+            border-radius: 3px;
+            transition: 0.2s;
+        }
+        
+        /* mobile / tablet styles: hamburger menu */
+        @media (max-width: 1024px) {
+            .top-nav-bar {
+                justify-content: space-between;
+                left: 0;
+                padding: 0.75rem 1.5rem;
+            }
+            .nav-links {
+                position: fixed;
+                top: 70px;
+                left: 0;
+                width: 100%;
+                background: rgba(255, 255, 255, 0.97);
+                backdrop-filter: blur(8px);
+                flex-direction: column;
+                align-items: center;
+                gap: 1.2rem;
+                padding: 2rem 1rem;
+                border-radius: 0 0 30px 30px;
+                transform: translateY(-150%);
+                opacity: 0;
+                visibility: hidden;
+                transition: transform 0.3s ease, opacity 0.2s ease, visibility 0.2s;
+                pointer-events: none;
+                z-index: 1090;
+            }
+            .nav-links.active {
+                transform: translateY(0);
+                opacity: 1;
+                visibility: visible;
+                pointer-events: all;
+            }
+            .nav-links a {
+                font-size: 1.3rem;
+                padding: 0.5rem;
+                width: 100%;
+                text-align: center;
+                border-bottom: 1px solid #f0e0d0;
+            }
+            .nav-links a:last-child {
+                border-bottom: none;
+            }
+            .hamburger-icon.open span:nth-child(1) {
+                transform: rotate(45deg) translate(5px, 5px);
+            }
+            .hamburger-icon.open span:nth-child(2) {
+                opacity: 0;
+            }
+            .hamburger-icon.open span:nth-child(3) {
+                transform: rotate(-45deg) translate(5px, -5px);
+            }
+        }
+
+        /* desktop */
+        @media (min-width: 1025px) {
+            .nav-links {
+                display: flex;
+                position: static;
+                flex-direction: row;
+                background: transparent;
+                backdrop-filter: none;
+                transform: none;
+                opacity: 1;
+                visibility: visible;
+                pointer-events: all;
+                padding: 0;
+                width: auto;
+            }
+            .hamburger-icon {
+                display: none;
+            }
+        }
+        
+        /* manual section - matching landing-section style */
+        .manual-section {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            background: none;
+            padding: 5.5rem 1rem 4rem 1rem;
+            flex: 1 0 auto;
+        }
+        
+        .manual-card {
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(6px);
+            border-radius: 3rem 3rem 2rem 2rem;
+            padding: 2.5rem 1.8rem;
+            border: 1px solid rgba(255,255,240,0.6);
+        }
+        
+        /* badge style - matching floating-badge from landing */
+        .manual-badge {
+            background: #ffd670;
+            color: #2d1f00;
+            border-radius: 40px;
+            padding: 0.5rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 0.5rem;
+        }
+        
+        /* title style - matching display-5 from landing */
+        .manual-title {
+            font-weight: 800;
+            background: linear-gradient(125deg, #f0572d, #ff9248);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: calc(1.425rem + 2.1vw);
+            margin-bottom: 0;
+            line-height: 1.2;
+        }
+        
+        /* requirement cards - horizontal layout */
+        .req-card-horizontal {
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(6px);
+            border-radius: 2rem;
+            padding: 1rem 1.5rem;
+            border: 1px solid rgba(255,255,240,0.6);
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            height: 100%;
+        }
+        
+        .req-icon-horizontal {
+            width: 50px;
+            height: 50px;
+            background: rgba(255,255,255,0.5);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid rgba(240,87,45,0.2);
+            flex-shrink: 0;
+        }
+        
+        .req-icon-horizontal i {
+            font-size: 1.5rem;
+            color: #f0572d;
+        }
+        
+        .req-text h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: #1e1e2f;
+            margin-bottom: 0.1rem;
+        }
+        
+        .req-text p {
+            color: #4d3e30;
+            font-size: 0.85rem;
+            margin-bottom: 0;
+        }
+        
+        /* info boxes */
+        .info-box {
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(6px);
+            border-radius: 2rem;
+            padding: 1.8rem;
+            border: 1px solid rgba(255,255,240,0.6);
+            margin: 1rem 0;
+        }
+        
+        .info-box i {
+            color: #f0572d;
+        }
+        
+        .info-box h5 {
+            color: #1e1e2f;
+            font-weight: 700;
+            margin-bottom: 0.75rem;
+        }
+        
+        .info-box p {
+            color: #4d3e30;
+            margin-bottom: 0;
+        }
+        
+        /* step cards for dashboard instructions */
+        .step-card {
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(6px);
+            border-radius: 2rem;
+            padding: 1.5rem;
+            border: 1px solid rgba(255,255,240,0.6);
+            margin-bottom: 1.5rem;
+            transition: 0.2s;
+        }
+        
+        .step-card:hover {
+            border-color: #f0572d;
+        }
+        
+        .step-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .step-number {
+            background: #f0572d;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        
+        .step-header h3 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1e1e2f;
+            margin-bottom: 0;
+        }
+        
+        .step-content {
+            padding-left: 0;
+        }
+        
+        .step-content p {
+            color: #4d3e30;
+            margin-bottom: 0.75rem;
+        }
+        
+        .step-content ul, .step-content ol {
+            color: #4d3e30;
+            padding-left: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .step-content li {
+            margin-bottom: 0.3rem;
+        }
+        
+        .step-content strong {
+            color: #f0572d;
+        }
+        
+        /* Screenshot images - fit containers properly */
+        .screenshot-placeholder {
+            background: rgba(0,0,0,0.03);
+            border: 2px dashed #f0572d;
+            border-radius: 1.5rem;
+            padding: 0; 
+            margin: 1rem 0 0.5rem 0;
+            text-align: center;
+            color: #f0572d;
+            font-weight: 500;
+            position: relative;
+            overflow: hidden;
+            width: 100%;
+            aspect-ratio: 16/9; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .screenshot-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain; 
+            object-position: center;
+            display: block;
+            background: #f8f8f8; 
+        }
+
+        /* For mobile screens */
+        @media (max-width: 768px) {
+            .screenshot-placeholder {
+                aspect-ratio: 4/3; 
+                border-radius: 1rem;
+            }
+            
+            .screenshot-placeholder img {
+                object-fit: cover; 
+            }
+        }
+
+        /* For very small screens */
+        @media (max-width: 480px) {
+            .screenshot-placeholder {
+                aspect-ratio: 2/1; 
+                border-radius: 0.8rem;
+            }
+        }
+        
+        .screenshot-placeholder i {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            display: block;
+            color: #f0572d;
+            opacity: 0.7;
+        }
+        
+        .screenshot-placeholder span {
+            font-size: 0.9rem;
+            background: rgba(240,87,45,0.1);
+            padding: 0.3rem 1rem;
+            border-radius: 50px;
+            display: inline-block;
+        }
+        
+        .tip-text {
+            background: rgba(255,214,112,0.2);
+            border-left: 4px solid #ffd670;
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+        }
+        
+        /* official tag */
+        .official-tag {
+            font-size: 0.85rem;
+            color: #a0a0b0;
+            margin-top: 2.5rem;
+            text-align: center;
+            letter-spacing: 0.3px;
+        }
+        .official-tag i {
+            color: #f0572d;
+        }
+        
+        /* copyright */
+        .copyright-manual {
+            position: absolute;
+            bottom: 12px;
+            left: 20px;
+            font-size: 0.8rem;
+            color: #6c6c7c;
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(2px);
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            z-index: 1050;
+            font-weight: 400;
+            letter-spacing: 0.3px;
+            border: 0.5px solid rgba(255,255,255,0.6);
+        }
+        .copyright-manual i {
+            color: #f0572d;
+            margin-right: 5px;
+            font-size: 0.7rem;
+        }
+        
+        /* mobile adjustments */
+        @media (max-width: 768px) {
+            .manual-card {
+                padding: 1.5rem;
+            }
+            .req-card-horizontal {
+                margin-bottom: 0.5rem;
+            }
+            .manual-title {
+                margin-bottom: 1rem;
+            }
+            .step-header {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- fixed top bar with hamburger - EXACT same as landing page -->
+    <div class="top-nav-bar">
+        <div class="nav-links" id="mobileNav">
+            <a href="#" onclick="goToHome()">Home</a>
+            <a href="#" class="active">Manual</a>
+            <a href="#">About Us</a>
+            <a href="#" style="color: black; font-weight: 200; letter-spacing: 1px; font-size: 18px;">mi<span style="color: #f0572d;">food</span></a>
+        </div>
+        <button class="hamburger-icon" id="hamburgerBtn" aria-label="Menu">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+    </div>
+
+    <!-- main section -->
+    <div style="position: relative; min-height: 100vh; display: flex; flex-direction: column;">
+        <section class="manual-section d-flex align-items-center" style="flex:1 0 auto;">
+            <div class="container px-3 px-lg-4">
+                <div class="manual-card">
+                    
+                    <div class="row align-items-center">
+                        <!-- left column: badge and title -->
+                        <div class="col-lg-5">
+                            <span class="manual-badge"><i class="fas fa-book-open me-2" style="color:#f0572d;"></i>Shop Manual</span>
+                            <h1 class="manual-title">Dashboard<br>instructions</h1>
+                        </div>
+                        
+                        <!-- right column: what you need section - horizontal cards -->
+                        <div class="col-lg-7">
+                            <div class="row g-2">
+                                <div class="col-md-4">
+                                    <div class="req-card-horizontal">
+                                        <div class="req-icon-horizontal">
+                                            <i class="fas fa-wifi"></i>
+                                        </div>
+                                        <div class="req-text">
+                                            <h3>Internet</h3>
+                                            <p>Stable connection</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-4">
+                                    <div class="req-card-horizontal">
+                                        <div class="req-icon-horizontal">
+                                            <i class="fas fa-tablet-alt"></i>
+                                        </div>
+                                        <div class="req-text">
+                                            <h3>Tablet/Computer</h3>
+                                            <p>No mobile phones</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-4">
+                                    <div class="req-card-horizontal">
+                                        <div class="req-icon-horizontal">
+                                            <i class="fas fa-mobile-alt"></i>
+                                        </div>
+                                        <div class="req-text">
+                                            <h3>Not Recommended</h3>
+                                            <p>Mobile not supported</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- internet backup -->
+                    <div class="info-box mt-4">
+                        <h5><i class="fas fa-exclamation-triangle me-2"></i>Internet backup required</h5>
+                        <p>Internet must be good. Shops are advised to have a backup different internet provider, just in case when their current provider loses signal.</p>
+                    </div>
+                    
+                    <!-- tablet advice -->
+                    <div class="info-box">
+                        <h5><i class="fas fa-tablet-alt me-2"></i>Tablet/Touch Notebook recommendation</h5>
+                        <p>Shops are advised to use tablets or touch notebooks on landscape for portability.</p>
+                    </div>
+                    
+                    <!-- STEP BY STEP INSTRUCTIONS - STEPS 1-10 WITH SCREENSHOT PLACEHOLDERS -->
+                    <div class="mt-4">
+                        <h3 style="color: #1e1e2f; font-weight: 700; margin-bottom: 1.5rem;">Step-by-step dashboard guide</h3>
+                        
+                        <div class="step-card">
+                            <div class="step-header">
+                                <h3>Login & shop selection</h3>
+                            </div>
+                            <div class="step-content">
+                                <p>How to enter your admin area: use the Google account linked to your shop (the one registered as admin_email).</p>
+                                <ul>
+                                    <li>Open EasyEats customer page → tap profile icon → "Sign in with Google".</li>
+                                    <li>If you manage multiple shops, you'll see a shop selection screen – pick the one you want to manage.</li>
+                                    <li>You are automatically taken to your shop admin dashboard.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 1 -->
+                        <div class="step-card">
+                            <div class="step-header">
+                                <div class="step-number">1</div>
+                                <h3>Dashboard overview</h3>
+                            </div>
+                            <div class="step-content">
+                                <p>The first screen shows key numbers – a real-time summary of your shop:</p>
+                                <ul>
+                                    <li><strong>Registered customers:</strong> Total customers who registered at your shop</li>
+                                    <li><strong>Active orders:</strong> Orders in "waiting, preparing, ready"</li>
+                                    <li><strong>Total orders (period):</strong> Orders in selected time range</li>
+                                    <li><strong>Total revenue:</strong> Sum of completed orders (excl. cancelled)</li>
+                                    <li><strong>Top selling item:</strong> Most popular menu item</li>
+                                </ul>
+                                <p>👉 Use the date filter (today / week / month / custom) to change the period. Click Refresh to update.</p>
+                                <div class="screenshot-placeholder">
+                                    <img src="/1.png" alt="step-1">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 2 -->
+                        <div class="step-card">
+                            <div class="step-header">
+                                <div class="step-number">2</div>
+                                <h3>Order management</h3>
+                            </div>
+                            <div class="step-content">
+                                <p>From the sidebar choose Order Management – your live order queue.</p>
+                                <ol>
+                                    <li>Filter orders (all, active, waiting, preparing, ready, completed, scheduled).</li>
+                                    <li>Each order card shows: order number, customer, items, total, collection method.</li>
+                                    <li>Change status with the dropdown: waiting → preparing → ready → completed.</li>
+                                    <li>Click "View" for full details – including customer phone (toggle button).</li>
+                                </ol>
+                                <div class="tip-text">
+                                    <i class="fas fa-bell" style="color: #f0572d; margin-right: 8px;"></i>
+                                    <strong>New order alert:</strong> you'll hear a sound and see a pop‑up. Click it to jump to orders.
+                                </div>
+                                <div class="screenshot-placeholder">
+                                    <img src="/2.png" alt="step-2">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="step-card">
+                            <div class="step-header">
+                                <h3>Walk‑in orders (offline)</h3>
+                            </div>
+                            <div class="step-content">
+                                <p>Take orders directly from customers who visit your shop.</p>
+                                <ul>
+                                    <li>Click "Add Walk‑in Order" (top‑right of order management).</li>
+                                    <li>Enter customer name, add items from your menu, set quantities.</li>
+                                    <li>Choose pickup and payment method (cash / bank card).</li>
+                                    <li>Click "Create Order" – it appears in the list like any online order.</li>
+                                </ul>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 3 -->
+                        <div class="step-card">
+                            <div class="step-header">
+                                <div class="step-number">3</div>
+                                <h3>Customer management</h3>
+                            </div>
+                            <div class="step-content">
+                                <p>Register customers so they can see your menu and order online.</p>
+                                <ol>
+                                    <li>Go to Customer Management (sidebar).</li>
+                                    <li>Enter the customer's email (they must have an EasyEats account).</li>
+                                    <li>Click "Register Customer" – they'll now see your shop in their app.</li>
+                                    <li>The list shows all registered customers. You can remove them anytime.</li>
+                                </ol>
+                                <div class="screenshot-placeholder">
+                                    <img src="/3.png" alt="step-3">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 4 -->
+                        <div class="step-card">
+                            <div class="step-header">
+                                <div class="step-number">4</div>
+                                <h3>Working hours & temporary closed</h3>
+                            </div>
+                            <div class="step-content">
+                                <p>Define when your shop is open – customers see a "closed" message outside those hours.</p>
+                                <ul>
+                                    <li>For each day set open/close times. Check "Closed" for day off.</li>
+                                    <li><strong>Temporarily closed:</strong> toggle this on to instantly show "temporarily closed" (working hours are disabled but saved).</li>
+                                    <li>Click "Save Working Hours & Settings".</li>
+                                </ul>
+                                <div class="screenshot-placeholder">
+                                   <img src="/4.png" alt="step-4">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 5 -->
+                        <div class="step-card">
+                            <div class="step-header">
+                                <div class="step-number">5</div>
+                                <h3>Shop settings – delivery & payment</h3>
+                            </div>
+                            <div class="step-content">
+                                <p>Under Shop Settings you can update:</p>
+                                <ul>
+                                    <li>Phone number, address (displayed to customers).</li>
+                                    <li><strong>Delivery service:</strong> enable/disable, and set delivery charge (within 2km).</li>
+                                    <li><strong>Card payments:</strong> enable/disable bank card option (cash always available).</li>
+                                </ul>
+                                <p>After changes, hit Update Shop Settings.</p>
+                                <div class="screenshot-placeholder">
+                                    <img src="/5.png" alt="step-5">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 6 -->
+                        <div class="step-card">
+                            <div class="step-header">
+                                <div class="step-number">6</div>
+                                <h3>Notifications (reminders)</h3>
+                            </div>
+                            <div class="step-content">
+                                <p>System reminders from developer appear here – e.g. payment due, maintenance.</p>
+                                <ul>
+                                    <li>Red badge on the bell icon shows unread count.</li>
+                                    <li>Open Notifications to read; mark as read individually.</li>
+                                    <li>Notifications older than 30 days auto‑delete.</li>
+                                </ul>
+                                <div class="screenshot-placeholder">
+                                    <img src="/6.png" alt="step-6">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Step 7 -->
+                        <div class="step-card">
+                            <div class="step-header">
+                                <div class="step-number">7</div>
+                                <h3>Advertisements (view only)</h3>
+                            </div>
+                            <div class="step-content">
+                                <p>As a shop admin you can see active advertisements that will be shown to your customers and others.</p>
+                                <ul>
+                                    <li>Each advert shows title, duration, delay, and target (all shops or your shop).</li>
+                                    <li>You cannot create/edit adverts – contact developer for promotions.</li>
+                                </ul>
+                                <div class="screenshot-placeholder">
+                                    <img src="/7.png" alt="step-7">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="step-card">
+                            <div class="step-header">
+                                <h3>Switch shop / logout / user view</h3>
+                            </div>
+                            <div class="step-content">
+                                <p>If you manage multiple shops:</p>
+                                <ul>
+                                    <li>Go to Profile (bottom navigation). In "Switch Shop", click another shop to change context.</li>
+                                    <li><strong>User View</strong> (top‑right) lets you see your shop as a customer – handy for testing.</li>
+                                    <li><strong>Logout</strong> ends your session.</li>
+                                </ul>
+                                <div class="tip-text">
+                                    <i class="fas fa-undo-alt" style="color: #f0572d; margin-right: 8px;"></i>
+                                    <strong>User view</strong> is safe – you can browse the menu and cart without affecting live data.
+                                </div>
+                        </div>
+                    </div>
+                    
+                    <!-- footer tagline -->
+                    <div class="official-tag">
+                        <i class="far fa-book-open me-1"></i> 96 Studios Service — shop dashboard manual
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- copyright -->
+        <div class="copyright-manual">
+            <i class="far fa-copyright"></i> 2026 Easyeats. All rights reserved.
+        </div>
+    </div>
+
+    <!-- hamburger menu script - EXACT same as landing page -->
+    <script>
+        // Hamburger menu functionality
+        const hamburger = document.getElementById('hamburgerBtn');
+        const mobileNav = document.getElementById('mobileNav');
+
+        if (hamburger && mobileNav) {
+            hamburger.addEventListener('click', (e) => {
+                e.stopPropagation();
+                mobileNav.classList.toggle('active');
+                hamburger.classList.toggle('open');
+            });
+
+            // Close menu if user clicks outside
+            document.addEventListener('click', (event) => {
+                const isClickInsideNav = mobileNav.contains(event.target);
+                const isClickOnHamburger = hamburger.contains(event.target);
+                
+                if (!isClickInsideNav && !isClickOnHamburger && mobileNav.classList.contains('active')) {
+                    mobileNav.classList.remove('active');
+                    hamburger.classList.remove('open');
+                }
+            });
+
+            // Close menu on window resize above 1024px
+            window.addEventListener('resize', () => {
+                if (window.innerWidth >= 1025) {
+                    mobileNav.classList.remove('active');
+                    hamburger.classList.remove('open');
+                }
+            });
+
+            // Close menu when link clicked
+            mobileNav.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileNav.classList.remove('active');
+                    hamburger.classList.remove('open');
+                });
+            });
+        }
+
+        function goToHome() {
+            window.location.href = 'index.html'; // change to your home page
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login - Fasfood</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body {
+            font-family: Arial;
+            display: flex;
+            height: 100vh;
+            justify-content: center;
+            align-items: center;
+            background: #f5f5f5;
+        }
+        .box {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            width: 300px;
+        }
+        input, button {
+            width: 100%;
+            margin: 10px 0;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="box">
+    <h3>Login</h3>
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="password" placeholder="Password">
+    <button onclick="login()">Login</button>
+</div>
+<button onclick="logout()">Logout</button>
+<script>
+const supabase = window.supabase.createClient(
+    'https://vcxvbcmonblssuidxorn.supabase.co',
+    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZjeHZiY21vbmJsc3N1aWR4b3JuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ1OTc4MDQsImV4cCI6MjA5MDE3MzgwNH0.ry-gFXnoUKqmb3I8FieRNXjMtFu3ub4tHDRVLk_9xMM'
+);
+
+async function protectPage() {
+    const { data: { session } } = await supabase.auth.getSession();
+
+    if (!session) {
+        window.location.href = "login.html";
+    }
+}
+async function logout() {
+    await supabase.auth.signOut();
+    window.location.href = "login.html";
+}
+
+await supabase.auth.signUp({ email, password });
+
+await supabase.from('shops').insert({
+    name,
+    owner,
+    email,
+    phone
+});
+
+await supabase.auth.signUp({ email, password });
+
+await supabase.from('staff').insert({
+    name,
+    email,
+    department
+});
+
+async function login() {
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+
+    const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password
+    });
+
+    if (error) {
+        alert(error.message);
+        return;
+    }
+
+    window.location.href = "dashboard.html"; // your main file
+}
+
+async function checkUserRole() {
+    const { data: { user } } = await supabase.auth.getUser();
+
+    if (!user) return;
+
+    // STAFF
+    const { data: staff } = await supabase
+        .from('staff')
+        .select('*')
+        .eq('email', user.email)
+        .single();
+
+    if (staff) {
+        currentUserRole = 'staff';
+        document.getElementById('userRoleBadge').innerText = staff.department + " Staff";
+        return;
+    }
+
+    // SHOP
+    const { data: shop } = await supabase
+        .from('shops')
+        .select('*')
+        .eq('email', user.email)
+        .single();
+
+    if (shop) {
+        currentUserRole = 'shop';
+        currentShopId = shop.id;
+        document.getElementById('userName').innerText = shop.name;
+        return;
+    }
+
+    // ADMIN (default)
+    currentUserRole = 'admin';
+    document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'block');
+}
+
+checkUserRole();
+
+protectPage();
+</script>
+
+</body>
+</html>

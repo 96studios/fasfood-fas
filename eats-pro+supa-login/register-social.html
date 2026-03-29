@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EasyEats – shop register poster (1200x1200)</title>
+    <!-- Font Awesome 6 (free) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background: #2d2d2d;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+            padding: 20px;
+        }
+        /* poster canvas – exactly 1200 x 1200 px (square) */
+        .poster {
+            width: 1200px;
+            height: 1200px;
+            background: white;
+            border-radius: 48px;
+            overflow: hidden;
+            box-shadow: 0 30px 60px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* TOP BAND – orange gradient */
+        .top-band {
+            background: linear-gradient(145deg, #FF7B31 0%, #FFAA53 100%);
+            height: 320px;
+            position: relative;
+            padding: 30px 40px 0 40px;
+            color: white;
+        }
+
+        /* decorative wave (white curve at bottom of orange) */
+        .top-band::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 100%;
+            height: 70px;
+            background: white;
+            border-top-left-radius: 80px 40px;
+            border-top-right-radius: 80px 40px;
+        }
+
+        .easyeats-logo {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            font-size: 3.5rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 2;
+        }
+
+        .easyeats-logo i {
+            font-size: 4rem;
+            filter: drop-shadow(0 6px 10px rgba(0,0,0,0.2));
+        }
+
+        .main-headline {
+            font-size: 5.2rem;
+            font-weight: 800;
+            line-height: 1.1;
+            text-shadow: 0 4px 12px rgba(0,0,0,0.12);
+            position: relative;
+            z-index: 2;
+            max-width: 900px;
+        }
+        .main-headline span {
+            display: block;
+            font-size: 3.8rem;
+            font-weight: 500;
+            margin-top: 10px;
+            opacity: 0.95;
+            letter-spacing: -0.3px;
+        }
+
+        /* main content area (white background) */
+        .content-area {
+            flex: 1;
+            background: white;
+            padding: 40px 50px 30px 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* two simple pricing cards */
+        .pricing-row {
+            display: flex;
+            justify-content: center;
+            gap: 35px;
+            margin-top: 10px;
+        }
+
+        .card {
+            flex: 1;
+            max-width: 340px;
+            background: #F8FAFC;
+            border-radius: 40px;
+            padding: 32px 20px 28px 20px;
+            text-align: center;
+            box-shadow: 0 15px 30px -12px rgba(0,0,0,0.1);
+            transition: transform 0.2s ease;
+            border: 1px solid #eef2f6;
+        }
+        .card.featured {
+            background: #FF7B31;
+            color: white;
+            transform: scale(1.02);
+            box-shadow: 0 25px 35px -10px #FF7B31;
+            border: none;
+        }
+
+        .emoji-icon {
+            font-size: 4rem;
+            line-height: 1;
+            margin-bottom: 20px;
+        }
+
+        .price {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 6px;
+        }
+        .price small {
+            font-size: 1.6rem;
+            font-weight: 500;
+            opacity: 0.9;
+        }
+
+        .desc {
+            font-size: 1.7rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            letter-spacing: -0.3px;
+        }
+
+        .feature-list {
+            text-align: left;
+            padding-left: 20px;
+            margin: 20px 0 10px;
+        }
+        .feature-list div {
+            font-size: 1.3rem;
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .feature-list i {
+            color: #4CAF50;
+            font-size: 1.5rem;
+            width: 28px;
+        }
+        .featured .feature-list i {
+            color: white;
+        }
+
+        .extra-items {
+            background: #f0f9ff;
+            border: 3px dashed #FF7B31;
+            border-radius: 100px;
+            padding: 18px 35px;
+            display: inline-block;
+            margin: 20px auto 15px;
+            font-size: 1.8rem;
+            font-weight: 600;
+            color: #1e293b;
+        }
+        .extra-items i {
+            color: #FF7B31;
+            margin-right: 10px;
+        }
+
+        /* big WhatsApp CTA */
+        .cta-block {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 15px 0 10px;
+        }
+        .whatsapp-btn {
+            background: #25D366;
+            color: white;
+            border: none;
+            border-radius: 80px;
+            padding: 20px 55px;
+            font-size: 2.6rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 20px;
+            box-shadow: 0 15px 25px -8px #25D366;
+            transition: all 0.15s;
+            letter-spacing: -0.2px;
+        }
+        .whatsapp-btn i {
+            font-size: 3.2rem;
+        }
+
+        .phone-number {
+            font-size: 2.2rem;
+            font-weight: 600;
+            margin-top: 20px;
+            color: #2d2d2d;
+            background: #f1f5f9;
+            padding: 12px 35px;
+            border-radius: 60px;
+            display: inline-block;
+        }
+        .phone-number i {
+            color: #FF7B31;
+            margin-right: 10px;
+        }
+
+        .footer-note {
+            font-size: 1.3rem;
+            color: #64748b;
+            border-top: 2px solid #e9eef3;
+            padding-top: 18px;
+            margin-top: 5px;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            font-weight: 500;
+        }
+        .footer-note i {
+            color: #FF7B31;
+        }
+
+        /* everything responsive inside fixed 1200px */
+        @media (max-width: 1200px) {
+            .poster {
+                width: 100%;
+                height: auto;
+                aspect-ratio: 1/1;
+            }
+            .main-headline { font-size: 4.8rem; }
+            .card { max-width: 300px; }
+        }
+    </style>
+</head>
+<body>
+    <!-- 1200 x 1200 poster – exactly as requested, copy/paste ready -->
+    <div class="poster">
+
+        <!-- ORANGE HEADER with wave -->
+        <div class="top-band">
+            <div class="easyeats-logo">
+                <i class="fas fa-store-alt"></i>
+                <span>EasyEats</span>
+            </div>
+            <div class="main-headline">
+                register your shop
+                <span> & start selling online</span>
+            </div>
+        </div>
+
+        <!-- WHITE CONTENT (cards + cta) -->
+        <div class="content-area">
+
+            <!-- TWO SIMPLE PRICE CARDS (exactly as you requested) -->
+            <div class="pricing-row">
+                <!-- basic card: R150 / 10 items -->
+                <div class="card">
+                    <div class="emoji-icon">🍽️</div>
+                    <div class="price">R150<small>/mo</small></div>
+                    <div class="desc">10 items</div>
+                    <div class="feature-list">
+                        <div><i class="fas fa-check-circle"></i> No commission</div>
+                        <div><i class="fas fa-check-circle"></i> Menu online</div>
+                        <div><i class="fas fa-check-circle"></i> Customer orders</div>
+                    </div>
+                </div>
+
+                <!-- FEATURED card: R200 + TILL (kitchen display) -->
+                <div class="card featured">
+                    <div class="emoji-icon">👑</div>
+                    <div class="price">R200<small>/mo</small></div>
+                    <div class="desc">10 items + Till</div>
+                    <div class="feature-list">
+                        <div><i class="fas fa-check-circle"></i> Kitchen display</div>
+                        <div><i class="fas fa-check-circle"></i> Order tracking</div>
+                        <div><i class="fas fa-check-circle"></i> No commission</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- extra items note (R15 each) -->
+            <div style="text-align: center;">
+                <div class="extra-items">
+                    <i class="fas fa-plus-circle"></i> Extra items: R15 each
+                </div>
+            </div>
+
+            <!-- main call to action: whatsapp + phone -->
+            <div class="cta-block">
+                <div class="whatsapp-btn">
+                    <i class="fab fa-whatsapp"></i> Register Now
+                </div>
+                <div class="phone-number">
+                    <i class="fas fa-phone-alt"></i> 078 179 2503
+                </div>
+            </div>
+
+            <!-- footer note: first month free + cancel anytime -->
+            <div class="footer-note">
+                <span><i class="fas fa-gift"></i> First month FREE</span>
+                <span><i class="fas fa-ban"></i> Cancel anytime</span>
+            </div>
+
+            <!-- tiny "by 96 studios" – not intrusive, just brand (optional) -->
+            <div style="text-align: center; font-size: 0.8rem; color: #aaa; margin-top: 5px; letter-spacing: 1px;">
+                • 96 STUDIOS •
+            </div>
+        </div>
+    </div>
+
+    <!-- small note: this poster is exactly 1200x1200, ready for Instagram, WhatsApp, or print -->
+</body>
+</html>

@@ -1,0 +1,1214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Fas Food · Register Your Shop</title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #fffaf5;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        
+        .registration-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        .header {
+            backdrop-filter: blur(6px);
+            border-radius: 2rem;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            width: 100%;
+        }
+        
+        .header-content {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            width: 100%;
+        }
+        
+        .header-text {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .header-image {
+            width: 280px;
+            height: 180px;
+            border-radius: 1.2rem;
+            overflow: hidden;
+            flex-shrink: 0;
+        }
+        
+        .header-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #1e1e2f;
+        }
+        
+        .logo i {
+            color: #f0572d;
+            margin-right: 8px;
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(125deg, #f0572d, #ff9248);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.3rem;
+            line-height: 1.2;
+            word-wrap: break-word;
+        }
+        
+        .header p {
+            color: #4d3e30;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        .badge-group {
+            display: flex;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+        
+        .badge {
+            background: #ffd670;
+            color: #2d1f00;
+            border-radius: 40px;
+            padding: 0.4rem 1rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+        
+        .badge i {
+            color: #f0572d;
+        }
+        
+        .badge-light {
+            background: rgba(255,255,255,0.8);
+            border: 1px solid #f0572d;
+            color: #1e1e2f;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            width: 100%;
+        }
+        
+        /* Cards */
+        .info-card, .form-card {
+            background: rgba(255,255,255,0.75);
+            backdrop-filter: blur(6px);
+            border-radius: 2rem;
+            padding: 1.5rem;
+            border: 1px solid rgba(255,255,240,0.6);
+            width: 100%;
+            height: fit-content;
+        }
+        
+        .section-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #1e1e2f;
+            margin-bottom: 1.2rem;
+            position: relative;
+        }
+        
+        .section-title:after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 50px;
+            height: 3px;
+            background: #f0572d;
+            border-radius: 3px;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .feature-item {
+            background: rgba(255,255,255,0.5);
+            border-radius: 1rem;
+            padding: 1rem;
+            border: 1px solid rgba(240,87,45,0.1);
+        }
+        
+        .feature-item i {
+            color: #f0572d;
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .feature-item h4 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+        
+        .feature-item p {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 0;
+            line-height: 1.4;
+        }
+        
+        .pricing-table {
+            background: white;
+            border-radius: 1.2rem;
+            padding: 1rem;
+            margin: 1.2rem 0;
+            border: 1px solid #f0e8e0;
+        }
+        
+        .pricing-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid #f0e8e0;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        
+        .pricing-row:last-child {
+            border-bottom: none;
+        }
+        
+        .pricing-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+            flex-wrap: wrap;
+        }
+        
+        .pricing-label i {
+            color: #f0572d;
+            width: 20px;
+        }
+        
+        .pricing-value {
+            font-weight: 700;
+            color: #1e1e2f;
+            white-space: nowrap;
+        }
+        
+        .stats-row {
+            display: flex;
+            justify-content: space-between;
+            margin: 1.2rem 0;
+            gap: 0.5rem;
+        }
+        
+        .stat {
+            text-align: center;
+            flex: 1;
+            background: rgba(255,255,255,0.5);
+            padding: 0.8rem 0.3rem;
+            border-radius: 1rem;
+        }
+        
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #f0572d;
+            line-height: 1.2;
+        }
+        
+        .stat-label {
+            font-size: 0.75rem;
+            color: #666;
+        }
+        
+        .highlight-box {
+            background: rgba(240,87,45,0.05);
+            border-radius: 1rem;
+            padding: 1.2rem;
+            margin: 1rem 0;
+            border-left: 4px solid #f0572d;
+        }
+        
+        .partner-box {
+            background: white;
+            border-radius: 1rem;
+            padding: 1rem;
+            margin: 1.2rem 0;
+            border: 1px dashed #f0572d;
+        }
+        
+        /* Form styles - FULLY RESPONSIVE */
+        .form-card h2 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #1e1e2f;
+            margin-bottom: 1.2rem;
+        }
+        
+        .btn-pdf {
+            background: #f0572d;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 0.8rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            width: 100%;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: 0.2s;
+        }
+        
+        .btn-pdf:hover {
+            background: #1e1e2f;
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.3rem;
+            font-weight: 600;
+            color: #1e1e2f;
+            font-size: 0.9rem;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 2px solid #f0e8e0;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            background: white;
+            transition: 0.2s;
+        }
+        
+        .form-group textarea {
+            border-radius: 20px;
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #f0572d;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.8rem;
+        }
+        
+        /* Menu counter - RESPONSIVE */
+        .menu-counter {
+            background: white;
+            border-radius: 1.2rem;
+            padding: 1rem;
+            margin: 1.2rem 0;
+            border: 2px solid #f0e8e0;
+        }
+        
+        .counter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .counter-header h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0;
+        }
+        
+        .counter-control {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+            margin: 1rem 0;
+        }
+        
+        .counter-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            border: 2px solid #f0572d;
+            background: white;
+            color: #f0572d;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        
+        .counter-btn:hover {
+            background: #f0572d;
+            color: white;
+        }
+        
+        .counter-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #f0572d;
+        }
+        
+        .menu-summary {
+            background: #f8fafd;
+            border-radius: 0.8rem;
+            padding: 0.8rem;
+            font-size: 0.85rem;
+            margin-top: 1rem;
+        }
+        
+        .menu-summary > div {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.3rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        /* Addon option - RESPONSIVE */
+        .addon-option {
+            border: 2px solid #f0e8e0;
+            border-radius: 1.2rem;
+            padding: 1rem;
+            margin: 1rem 0;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        
+        .addon-option.selected {
+            border-color: #f0572d;
+            background: rgba(240,87,45,0.05);
+        }
+        
+        .addon-header {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            flex-wrap: wrap;
+        }
+        
+        .addon-header input {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+        
+        .addon-header h3 {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0;
+            flex: 1;
+            min-width: 120px;
+        }
+        
+        .addon-price {
+            background: #f0572d;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        
+        .addon-features {
+            list-style: none;
+            padding: 0;
+            margin: 0.8rem 0 0 0;
+            font-size: 0.85rem;
+        }
+        
+        .addon-features li {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            margin-bottom: 0.3rem;
+        }
+        
+        .addon-features i {
+            color: #f0572d;
+            font-size: 0.8rem;
+            margin-top: 0.2rem;
+            flex-shrink: 0;
+        }
+        
+        /* Total */
+        .total-box {
+            background: linear-gradient(145deg, #f0572d, #ff9248);
+            color: white;
+            border-radius: 50px;
+            padding: 1rem 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 1.2rem 0;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        
+        .total-amount {
+            font-size: 1.6rem;
+            font-weight: 800;
+        }
+        
+        /* Checkboxes - RESPONSIVE */
+        .agreement-group {
+            margin-bottom: 1rem;
+        }
+        
+        .checkbox-label {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            color: #1e1e2f;
+            position: relative;
+            line-height: 1.4;
+        }
+        
+        .checkbox-label input {
+            position: absolute;
+            opacity: 0;
+        }
+        
+        .checkmark {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            background: white;
+            border: 2px solid #f0572d;
+            border-radius: 5px;
+            position: relative;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+        
+        .checkbox-label input:checked ~ .checkmark {
+            background: #f0572d;
+        }
+        
+        .checkbox-label input:checked ~ .checkmark:after {
+            content: '';
+            position: absolute;
+            left: 6px;
+            top: 2px;
+            width: 5px;
+            height: 10px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+        
+        .btn-submit {
+            background: #25D366;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 1rem;
+            font-size: 1rem;
+            font-weight: 700;
+            width: 100%;
+            margin: 1.2rem 0 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: 0.2s;
+        }
+        
+        .btn-submit:hover {
+            background: #128C7E;
+        }
+        
+        .terms-note {
+            font-size: 0.8rem;
+            color: #666;
+            text-align: center;
+            line-height: 1.5;
+        }
+        
+        /* Manual link */
+        .manual-link {
+            text-align: center;
+            margin-top: 1.2rem;
+        }
+        
+        .manual-link a {
+            color: #f0572d;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: rgba(255,255,255,0.5);
+            border-radius: 50px;
+            border: 1px solid #f0572d;
+        }
+        
+        /* RESPONSIVE BREAKPOINTS */
+        @media (max-width: 1024px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .header-image {
+                width: 240px;
+                height: 160px;
+            }
+        }
+        
+        @media (max-width: 900px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+                gap: 1.5rem;
+            }
+            
+            .header-text {
+                text-align: center;
+                width: 100%;
+            }
+            
+            .badge-group {
+                justify-content: center;
+            }
+            
+            .header-image {
+                width: 100%;
+                max-width: 400px;
+                height: 200px;
+            }
+            
+            .main-content {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            
+            .section-title:after {
+                left: 50%;
+                transform: translateX(-50%);
+                width: 60px;
+            }
+            
+            .section-title {
+                text-align: center;
+            }
+        }
+        
+        @media (max-width: 600px) {
+            body {
+                padding: 0.5rem;
+            }
+            
+            .header {
+                padding: 1.2rem;
+                border-radius: 1.5rem;
+            }
+            
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .logo {
+                font-size: 1.5rem;
+            }
+            
+            .badge-group {
+                flex-direction: column;
+                align-items: center;
+                width: 100%;
+            }
+            
+            .badge {
+                width: 100%;
+                padding: 0.8rem 1rem;
+                justify-content: center;
+                white-space: normal;
+                text-align: center;
+            }
+            
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+                gap: 0.8rem;
+            }
+            
+            .pricing-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.3rem;
+            }
+            
+            .stats-row {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+            
+            .stat {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 0.8rem 1rem;
+            }
+            
+            .stat-value {
+                font-size: 1.3rem;
+            }
+            
+            .counter-control {
+                gap: 1rem;
+            }
+            
+            .counter-value {
+                font-size: 1.8rem;
+            }
+            
+            .addon-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+            
+            .addon-header h3 {
+                min-width: auto;
+            }
+            
+            .total-box {
+                flex-direction: column;
+                text-align: center;
+                border-radius: 30px;
+            }
+            
+            .info-card, .form-card {
+                padding: 1.2rem;
+                border-radius: 1.5rem;
+            }
+        }
+        
+        @media (max-width: 380px) {
+            .header-image {
+                height: 160px;
+            }
+            
+            .counter-btn {
+                width: 35px;
+                height: 35px;
+                font-size: 1.2rem;
+            }
+            
+            .counter-value {
+                font-size: 1.5rem;
+            }
+        }
+        
+        /* Fix for very small devices */
+        @media (max-width: 320px) {
+            .header h1 {
+                font-size: 1.3rem;
+            }
+            
+            .badge {
+                font-size: 0.75rem;
+            }
+            
+            .checkbox-label {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="registration-container">
+        <!-- Header with image -->
+        <div class="header">
+            <div class="header-content">
+                <div class="header-text">
+                    <h1>Register Your Food Business</h1>
+                    <p>Join South Africa's fastest growing food platform for takeaways, restaurants & chisanyama</p>
+                    <div class="badge-group">
+                        <span class="badge"><i class="fas fa-gift"></i> First month free</span>
+                        <span class="badge badge-light"><i class="fas fa-check-circle"></i> No commission</span>
+                        <span class="badge badge-light"><i class="fas fa-clock"></i> Cancel anytime</span>
+                    </div>
+                </div>
+                <div class="header-image">
+                    <img src="mob1.jpg" alt="Food" onerror="this.src='https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=400&auto=format&fit=crop'">
+                </div>
+                <div class="header-image">
+                    <img src="mob.jpg" alt="Food" onerror="this.src='https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=400&auto=format&fit=crop'">
+                </div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <!-- Left Side - Professional Info Section -->
+            <div class="info-card">
+                <h2 class="section-title">Why partner with Fasfood?</h2>
+                
+                <div class="feature-grid">
+                    <div class="feature-item">
+                        <i class="fas fa-users"></i>
+                        <h4>Reach more customers</h4>
+                        <p>Get discovered by hungry customers in your area looking for local food</p>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-chart-simple"></i>
+                        <h4>Grow your business</h4>
+                        <p>Increase sales without expensive marketing or advertising</p>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-mobile-screen"></i>
+                        <h4>Simple to use</h4>
+                        <p>Easy dashboard that works on tablet or computer</p>
+                    </div>
+                    <div class="feature-item">
+                        <i class="fas fa-wallet"></i>
+                        <h4>Keep more profit</h4>
+                        <p>No commission - just one low monthly fee. You keep 100% of sales</p>
+                    </div>
+                </div>
+
+                <h2 class="section-title">Pricing that grows with you</h2>
+                
+                <div class="pricing-table">
+                    <div class="pricing-row">
+                        <span class="pricing-label"><i class="fas fa-utensils"></i> Menu items</span>
+                        <span class="pricing-value">R15 per item / month</span>
+                    </div>
+                    <div class="pricing-row">
+                        <span class="pricing-label"><i class="fas fa-cube"></i> First 10 items</span>
+                        <span class="pricing-value">R150 package</span>
+                    </div>
+                    <div class="pricing-row">
+                        <span class="pricing-label"><i class="fas fa-cash-register"></i> Till system (optional)</span>
+                        <span class="pricing-value">R50 flat / month</span>
+                    </div>
+                </div>
+
+                <div class="stats-row">
+                    <div class="stat">
+                        <div class="stat-value">10+</div>
+                        <div class="stat-label">items included</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">R150</div>
+                        <div class="stat-label">starting price</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">0%</div>
+                        <div class="stat-label">commission</div>
+                    </div>
+                </div>
+
+                <div class="highlight-box">
+                    <h4 style="font-weight: 700; margin-bottom: 0.8rem;">Most popular choice</h4>
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                        <div>
+                            <span style="font-size: 0.9rem; color: #666;">10 items + till system</span>
+                            <div style="font-size: 2rem; font-weight: 800; color: #1e1e2f;">R200<span style="font-size: 0.9rem; font-weight: normal; color: #666;">/month</span></div>
+                        </div>
+                        <span class="badge" style="background: #f0572d; color: white;">Best value</span>
+                    </div>
+                </div>
+
+                <div class="partner-box">
+                    <h4 style="font-weight: 700; margin-bottom: 1rem;">Already registered?</h4>
+                    <p style="margin-bottom: 1rem;">Access your dashboard to manage orders, update menu, and track sales.</p>
+                    <a href="#" style="color: #f0572d; font-weight: 600; text-decoration: underline; display: inline-block;">Shop Admin Login →</a>
+                </div>
+
+                <div style="background: rgba(240,87,45,0.03); border-radius: 1rem; padding: 1rem;">
+                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;">📢 Menu items Add-ons (Extras)</h4>
+                    <p style="font-size: 0.9rem; margin-bottom: 0;">First 3 Add-ons extras are free and thereafter, R10 per Extra Add-ons menu item</p>
+                    <p style="font-size: 0.7rem; margin-bottom: 0;">(Extra Add-ons example: Separate - Extra Soft drink, More Extra cheese, Extra Russian, Extra Vienna, etc.) </p>
+                </div>
+                <div style="background: rgba(240,87,45,0.03); border-radius: 1rem; padding: 1rem;">
+                    <h4 style="font-weight: 700; margin-bottom: 0.5rem;">📢 Optional advertising</h4>
+                    <p style="font-size: 0.9rem; margin-bottom: 0;">Promote your specials to more customers for just R15/day. Pay only when you want to advertise.</p>
+                </div>
+
+                <div class="manual-link">
+                    <a href="manual.html" target="_blank"><i class="fas fa-book-open"></i> Download shop manual →</a>
+                </div>
+            </div>
+
+            <!-- Right Side - Registration Form -->
+            <div class="form-card">
+                <h2>Register your shop</h2>
+                
+                <button class="btn-pdf" id="download-pdf-btn">
+                    <i class="fas fa-file-pdf"></i>
+                    Download Rules & Regulations
+                </button>
+                
+                <form id="registration-form">
+                    <!-- Business Details -->
+                    <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 1rem;">Business details</h3>
+                    
+                    <div class="form-group">
+                        <label>Shop name *</label>
+                        <input type="text" id="shop-name" placeholder="e.g., Mama's Kitchen, Sbu's Takeaways" required>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Phone number *</label>
+                            <input type="tel" id="shop-phone" placeholder="071 234 5678" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Email address *</label>
+                            <input type="email" id="shop-email" placeholder="your@Gmail.com">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Physical address *</label>
+                        <textarea id="shop-address" rows="2" placeholder="Street name, area, landmark" required></textarea>
+                    </div>
+                    
+                    <!-- Owner Details -->
+                    <h3 style="font-size: 1.1rem; font-weight: 600; margin: 1.5rem 0 1rem;">Owner information</h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Full name *</label>
+                            <input type="text" id="owner-name" placeholder="Your name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>WhatsApp number *</label>
+                            <input type="tel" id="owner-phone" placeholder="071 234 5678" required>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Business registration (optional)</label>
+                        <input type="text" id="business-reg" placeholder="Leave blank if not registered">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>Business type *</label>
+                        <select id="business-type" required>
+                            <option value="">Select your business type</option>
+                            <option value="takeaway">Takeaway / Fast food</option>
+                            <option value="restaurant">Small restaurant</option>
+                            <option value="chisanyama">Chisanyama</option>
+                            <option value="other">Other food business</option>
+                        </select>
+                    </div>
+                    
+                    <!-- Menu Items Counter -->
+                    <div class="menu-counter">
+                        <div class="counter-header">
+                            <h3><i class="fas fa-utensils" style="color: #f0572d; margin-right: 5px;"></i> How many menu items?</h3>
+                            <span style="font-size: 0.8rem; color: #666;">Min 5 · Max 50</span>
+                        </div>
+                        
+                        <div class="counter-control">
+                            <button type="button" class="counter-btn" onclick="changeMenuCount(-1)">−</button>
+                            <span class="counter-value" id="menu-count">10</span>
+                            <button type="button" class="counter-btn" onclick="changeMenuCount(1)">+</button>
+                        </div>
+                        
+                        <div class="menu-summary">
+                            <div>
+                                <span>First 10 items:</span>
+                                <span><strong>R150</strong></span>
+                            </div>
+                            <div id="extra-summary" style="display: flex; justify-content: space-between;">
+                                <span>Extra items:</span>
+                                <span><span id="extra-count">0</span> × R15 = R<span id="extra-total">0</span></span>
+                            </div>
+                        </div>
+                        
+                        <input type="hidden" id="menu-count-input" value="10">
+                    </div>
+                    
+                    <!-- Till System Add-On -->
+                    <div class="addon-option" id="till-addon">
+                        <div class="addon-header">
+                            <input type="checkbox" id="till-system">
+                            <h3>Till Management System</h3>
+                            <span class="addon-price">+R50/month</span>
+                        </div>
+                        <ul class="addon-features">
+                            <li><i class="fas fa-check-circle"></i> Track in-store sales and orders</li>
+                            <li><i class="fas fa-check-circle"></i> Customers see "Preparing" and "Ready" status</li>
+                            <li><i class="fas fa-check-circle"></i> Everything in one dashboard</li>
+                        </ul>
+                    </div>
+                    
+                    <!-- Total -->
+                    <div class="total-box">
+                        <span>Monthly total</span>
+                        <span class="total-amount" id="monthly-total">R200</span>
+                    </div>
+                    
+                    <!-- Payment info -->
+                    <div style="background: #f8fafd; border-radius: 1rem; padding: 1rem; margin: 1rem 0;">
+                        <p style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
+                            <i class="fas fa-info-circle" style="color: #f0572d;"></i>
+                            <strong>No payment needed now</strong>
+                        </p>
+                        <p style="font-size: 0.9rem; color: #666; margin-left: 1.8rem;">
+                            We'll send you an invoice via WhatsApp after approval. First month is free!
+                        </p>
+                    </div>
+                    
+                    <!-- Important disclaimer -->
+                    <div style="background: #fff3cd; border-radius: 1rem; padding: 1rem; margin: 1rem 0;">
+                        <p style="display: flex; gap: 0.5rem; margin-bottom: 0.3rem; flex-wrap: wrap;">
+                            <i class="fas fa-exclamation-triangle" style="color: #856404;"></i>
+                            <strong>Fasfood is the platform only</strong>
+                        </p>
+                        <p style="font-size: 0.85rem; color: #856404; margin-left: 1.8rem;">
+                            You are responsible for food quality, preparation, and customer service. We do not get involved in disputes.
+                        </p>
+                    </div>
+                    
+                    <!-- Checkboxes -->
+                    <div class="agreement-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="terms-agree" required>
+                            <span class="checkmark"></span>
+                            <span>I agree to the <a href="#" style="color: #f0572d;">Terms of Service</a></span>
+                        </label>
+                    </div>
+                    
+                    <div class="agreement-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="rules-agree" required>
+                            <span class="checkmark"></span>
+                            <span>I have read and agree to the <a href="#" style="color: #f0572d;">Rules & Regulations</a></span>
+                        </label>
+                    </div>
+                    
+                    <div class="agreement-group">
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="disclaimer-agree" required>
+                            <span class="checkmark"></span>
+                            <span>I understand Fasfood is not responsible for customer disputes</span>
+                        </label>
+                    </div>
+                    
+                    <!-- Submit -->
+                    <button type="submit" class="btn-submit">
+                        <i class="fab fa-whatsapp"></i>
+                        Submit Registration
+                    </button>
+                    
+                    <div class="terms-note">
+                        Month-to-month subscription · First month free · Cancel anytime
+                    </div>
+                    <div class="terms-note" style="margin-top: 1.2rem;">
+                        96 Studios Service
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let menuCount = 10;
+        const BASE_ITEMS = 10;
+        const PRICE_PER_ITEM = 15;
+        const TILL_PRICE = 50;
+
+        window.changeMenuCount = function(delta) {
+            const newCount = menuCount + delta;
+            if (newCount >= 5 && newCount <= 50) {
+                menuCount = newCount;
+                document.getElementById('menu-count').textContent = menuCount;
+                document.getElementById('menu-count-input').value = menuCount;
+                updateMenuDisplay();
+                calculateMonthlyTotal();
+            }
+        };
+
+        function updateMenuDisplay() {
+            const extraItems = Math.max(0, menuCount - BASE_ITEMS);
+            document.getElementById('extra-count').textContent = extraItems;
+            document.getElementById('extra-total').textContent = extraItems * PRICE_PER_ITEM;
+            
+            const extraSummary = document.getElementById('extra-summary');
+            extraSummary.style.display = extraItems > 0 ? 'flex' : 'none';
+        }
+
+        function calculateMonthlyTotal() {
+            const extraItems = Math.max(0, menuCount - BASE_ITEMS);
+            const menuTotal = (BASE_ITEMS * PRICE_PER_ITEM) + (extraItems * PRICE_PER_ITEM);
+            let total = menuTotal;
+            
+            const tillCheckbox = document.getElementById('till-system');
+            
+            if (tillCheckbox.checked) {
+                total += TILL_PRICE;
+                document.getElementById('till-addon').classList.add('selected');
+            } else {
+                document.getElementById('till-addon').classList.remove('selected');
+            }
+            
+            document.getElementById('monthly-total').textContent = 'R' + total;
+        }
+
+        function generateRulesPDF() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF();
+            
+            doc.setFontSize(22);
+            doc.setTextColor(240, 87, 45);
+            doc.text('Fasfood Rules & Regulations', 105, 20, { align: 'center' });
+            
+            doc.setFontSize(11);
+            doc.setTextColor(100, 100, 100);
+            doc.text('Please read carefully before registering', 105, 30, { align: 'center' });
+            
+            let y = 50;
+            const rules = [
+                '1.  Fasfood connects shops with customers – we are just the platform.',
+                '2.  Shops are 100% responsible for food quality, preparation, and customer service.',
+                '3.  Monthly fees: R15 per menu item + R50 for till system (optional).',
+                '4.  First month is FREE – billing starts after approval via WhatsApp invoice.',
+                '5.  Cancel anytime – month-to-month subscription, no contracts.',
+                '6.  Fasfood does NOT intervene in shop-customer disputes – You are fully in control of your customer relationships – all food quality, service, and customer satisfaction are managed by you.'
+            ];
+            
+            rules.forEach(rule => {
+                doc.text(rule, 20, y);
+                y += 10;
+            });
+            
+            doc.save('Fasfood_Rules.pdf');
+        }
+
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('download-pdf-btn').addEventListener('click', generateRulesPDF);
+            
+            document.getElementById('till-system').addEventListener('change', calculateMonthlyTotal);
+            
+            document.getElementById('till-addon').addEventListener('click', function(e) {
+                if (e.target.type !== 'checkbox') {
+                    const checkbox = document.getElementById('till-system');
+                    checkbox.checked = !checkbox.checked;
+                    calculateMonthlyTotal();
+                }
+            });
+            
+            document.getElementById('registration-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                if (!document.getElementById('terms-agree').checked ||
+                    !document.getElementById('rules-agree').checked ||
+                    !document.getElementById('disclaimer-agree').checked) {
+                    alert('Please agree to all terms before submitting');
+                    return;
+                }
+                
+                const formData = {
+                    shopName: document.getElementById('shop-name').value,
+                    shopPhone: document.getElementById('shop-phone').value,
+                    shopAddress: document.getElementById('shop-address').value,
+                    ownerName: document.getElementById('owner-name').value,
+                    ownerPhone: document.getElementById('owner-phone').value,
+                    businessType: document.getElementById('business-type').value
+                };
+                
+                if (!formData.shopName || !formData.shopPhone || !formData.shopAddress || 
+                    !formData.ownerName || !formData.ownerPhone || !formData.businessType) {
+                    alert('Please fill in all required fields');
+                    return;
+                }
+                
+                const extraItems = Math.max(0, menuCount - BASE_ITEMS);
+                const menuTotal = (BASE_ITEMS * PRICE_PER_ITEM) + (extraItems * PRICE_PER_ITEM);
+                const tillEnabled = document.getElementById('till-system').checked;
+                const total = tillEnabled ? menuTotal + TILL_PRICE : menuTotal;
+                
+                const message = `*NEW SHOP REGISTRATION - Fasfood*
+
+                *Business Details*
+                Shop: ${formData.shopName}
+                Phone: ${formData.shopPhone}
+                Address: ${formData.shopAddress}
+
+                *Owner Details*
+                Name: ${formData.ownerName}
+                WhatsApp: ${formData.ownerPhone}
+                Type: ${formData.businessType}
+
+                *Selected Services*
+                Menu items: ${menuCount} (R${menuTotal})
+                Till system: ${tillEnabled ? 'Yes (+R50)' : 'No'}
+
+                *Monthly Total: R${total}*
+                First month free!
+
+                Submitted: ${new Date().toLocaleString('en-ZA')}`;
+                
+                window.open(`https://wa.me/27817925033?text=${encodeURIComponent(message)}`, '_blank');
+                alert('Thank you! WhatsApp will open to send your registration. We will contact you within 24 hours.');
+            });
+            
+            updateMenuDisplay();
+            calculateMonthlyTotal();
+        });
+    </script>
+</body>
+</html>

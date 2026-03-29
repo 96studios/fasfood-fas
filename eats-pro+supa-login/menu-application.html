@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>Fasfood · Menu Registration</title>
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome 6 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: #fffaf5;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        .app-container {
+            max-width: 1300px;
+            margin: 0 auto;
+            width: 100%;
+        }
+        /* Header */
+        .brand-header {
+            background: linear-gradient(125deg, #f0572d, #ff9248);
+            border-radius: 2rem;
+            padding: 1.5rem;
+            margin-bottom: 1.8rem;
+            color: white;
+            box-shadow: 0 8px 20px rgba(240,87,45,0.2);
+        }
+        .brand-header h1 { font-size: 1.8rem; font-weight: 800; margin-bottom: 0.3rem; }
+        .brand-header p { opacity: 0.9; font-size: 0.9rem; margin-bottom: 0; }
+        /* Main grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1.8fr;
+            gap: 1.8rem;
+        }
+        /* Shop summary card (pre-filled from registration) */
+        .shop-summary-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            border: 1px solid rgba(240,87,45,0.2);
+            height: fit-content;
+        }
+        .shop-summary-card h3 { font-size: 1.3rem; font-weight: 700; color: #1e1e2f; margin-bottom: 1rem; border-left: 4px solid #f0572d; padding-left: 12px; }
+        .shop-detail-row { display: flex; margin-bottom: 0.8rem; align-items: flex-start; gap: 0.8rem; flex-wrap: wrap; }
+        .shop-detail-row i { width: 24px; color: #f0572d; margin-top: 2px; }
+        .shop-detail-row strong { min-width: 100px; color: #334155; }
+        .divider { height: 1px; background: #f0e8e0; margin: 1rem 0; }
+        /* Menu registration card */
+        .menu-reg-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.05);
+            border: 1px solid rgba(240,87,45,0.2);
+        }
+        /* Steps */
+        .progress-steps {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1.8rem;
+            background: #f8f9fc;
+            padding: 0.6rem 1rem;
+            border-radius: 60px;
+        }
+        .step {
+            flex: 1;
+            text-align: center;
+        }
+        .step-number {
+            width: 34px;
+            height: 34px;
+            background: #e2e8f0;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: #64748b;
+            font-size: 13px;
+            margin-bottom: 4px;
+            transition: all 0.2s;
+        }
+        .step.active .step-number {
+            background: linear-gradient(135deg, #f0572d, #ff9248);
+            color: white;
+            box-shadow: 0 2px 8px rgba(240,87,45,0.3);
+        }
+        .step.completed .step-number {
+            background: #10b981;
+            color: white;
+        }
+        .step.completed .step-number span { display: none; }
+        .step.completed .step-number::after { content: '✓'; }
+        .step-label { font-size: 11px; font-weight: 500; color: #64748b; }
+        .step.active .step-label { color: #f0572d; font-weight: 700; }
+        /* Form sections */
+        .form-section {
+            display: none;
+            animation: fadeIn 0.25s ease;
+        }
+        .form-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+        .section-title { font-size: 1.2rem; font-weight: 700; margin-bottom: 1rem; display: flex; align-items: center; gap: 8px; color: #1e1e2f; }
+        .menu-item-card {
+            background: #fefaf5;
+            border-radius: 1.2rem;
+            padding: 1.2rem;
+            margin-bottom: 1.2rem;
+            border: 1px solid #f0e8e0;
+            transition: 0.2s;
+        }
+        .form-group { margin-bottom: 1rem; }
+        .form-label { font-weight: 600; color: #334155; font-size: 0.85rem; margin-bottom: 0.3rem; display: block; }
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 0.7rem 1rem;
+            border: 2px solid #f0e8e0;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            background: white;
+        }
+        .form-textarea { border-radius: 20px; resize: vertical; }
+        .form-input:focus, .form-textarea:focus { outline: none; border-color: #f0572d; }
+        .addons-list { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+        .addon-tag, .extra-tag {
+            background: white;
+            border-radius: 30px;
+            padding: 5px 12px;
+            font-size: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            border: 1px solid #e2e8f0;
+        }
+        .remove-addon { background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 11px; }
+        .btn-primary-fas {
+            background: linear-gradient(125deg, #f0572d, #ff9248);
+            border: none;
+            color: white;
+            font-weight: 700;
+            padding: 0.8rem 1.2rem;
+            border-radius: 50px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+        }
+        .btn-outline-fas {
+            background: white;
+            border: 2px dashed #f0572d;
+            color: #f0572d;
+            font-weight: 600;
+            padding: 0.7rem;
+            border-radius: 50px;
+            width: 100%;
+        }
+        .btn-secondary-fas {
+            background: #f1f5f9;
+            color: #334155;
+            border: none;
+            padding: 0.7rem 1rem;
+            border-radius: 50px;
+            font-weight: 600;
+        }
+        .pricing-card {
+            background: #fff8f0;
+            border-radius: 1.2rem;
+            padding: 1.2rem;
+            margin: 1.2rem 0;
+        }
+        .pricing-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid #f0e8e0;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+        .total-amount {
+            background: #f0572d;
+            color: white;
+            border-radius: 50px;
+            padding: 0.8rem 1rem;
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            margin-top: 0.8rem;
+        }
+        .till-option {
+            background: #f8fafc;
+            border-radius: 1rem;
+            padding: 1rem;
+            margin: 1rem 0;
+            border: 2px solid #e2e8f0;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .till-option.selected { border-color: #f0572d; background: #fff6f0; }
+        .review-block { background: #f8fafc; border-radius: 1rem; padding: 1rem; margin-bottom: 1rem; }
+        .btn-whatsapp { background: #25D366; color: white; border: none; width: 100%; padding: 0.9rem; border-radius: 50px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 0.5rem; }
+        .btn-pdf { background: #dc2626; color: white; border: none; width: 100%; padding: 0.9rem; border-radius: 50px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 1rem; }
+        .toast-msg { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: #1e293b; color: white; padding: 8px 20px; border-radius: 50px; font-size: 13px; z-index: 1000; }
+        @media (max-width: 900px) {
+            .main-grid { grid-template-columns: 1fr; }
+        }
+        .free-badge { background: #10b981; color: white; font-size: 9px; padding: 2px 8px; border-radius: 20px; margin-left: 6px; }
+        .paid-badge { background: #f0572d; color: white; font-size: 9px; padding: 2px 8px; border-radius: 20px; }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <!-- Header -->
+    <div class="brand-header">
+        <h1><i class="fas fa-utensils"></i> Fasfood Menu Registration</h1>
+        <p>Complete your menu details — add items, base add-ons, extra add-ons, and confirm till system</p>
+    </div>
+
+    <div class="main-grid">
+        <!-- LEFT: Shop Info (pre-filled from registration) -->
+        <div class="shop-summary-card" id="shopSummaryPanel">
+            <h3><i class="fas fa-store"></i> Registered Shop</h3>
+            <div class="shop-detail-row"><i class="fas fa-shop"></i><strong>Shop name:</strong> <span id="displayShopName">—</span></div>
+            <div class="shop-detail-row"><i class="fas fa-phone"></i><strong>Phone:</strong> <span id="displayPhone">—</span></div>
+            <div class="shop-detail-row"><i class="fas fa-envelope"></i><strong>Email:</strong> <span id="displayEmail">—</span></div>
+            <div class="shop-detail-row"><i class="fas fa-location-dot"></i><strong>Address:</strong> <span id="displayAddress">—</span></div>
+            <div class="shop-detail-row"><i class="fas fa-user"></i><strong>Owner:</strong> <span id="displayOwner">—</span></div>
+            <div class="shop-detail-row"><i class="fas fa-tag"></i><strong>Business type:</strong> <span id="displayBizType">—</span></div>
+            <div class="divider"></div>
+            <div class="small text-muted"><i class="fas fa-info-circle"></i> This info was collected during shop registration. Confirm below if correct.</div>
+            <button class="btn-outline-fas mt-3" id="editShopInfoBtn" style="background:transparent; border:1px solid #f0572d;"><i class="fas fa-edit"></i> Edit shop info (if needed)</button>
+        </div>
+
+        <!-- RIGHT: Menu Registration Wizard -->
+        <div class="menu-reg-card">
+            <!-- Progress Steps -->
+            <div class="progress-steps">
+                <div class="step active" data-step="1"><div class="step-number"><span>1</span></div><div class="step-label">Menu Items</div></div>
+                <div class="step" data-step="2"><div class="step-number"><span>2</span></div><div class="step-label">Add-ons & Till</div></div>
+                <div class="step" data-step="3"><div class="step-number"><span>3</span></div><div class="step-label">Review & PDF</div></div>
+            </div>
+
+            <!-- STEP 1: Menu Items (name, price, description, category) -->
+            <div id="step1-section" class="form-section active">
+                <div class="section-title"><i class="fas fa-pizza-slice"></i> Your Menu Items</div>
+                <div id="menuItemsContainer"></div>
+                <button class="btn-outline-fas mb-3" id="addMenuItemBtn"><i class="fas fa-plus-circle"></i> + Add Menu Item</button>
+                <div class="d-flex gap-2 mt-2">
+                    <button class="btn-primary-fas" id="nextToAddons">Next: Add-ons & Till <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+
+            <!-- STEP 2: Base Add-ons + Extra Add-ons (per item) + Till System -->
+            <div id="step2-section" class="form-section">
+                <div class="section-title"><i class="fas fa-cubes"></i> Add-ons per Item & Till System</div>
+                <div id="addonsPerItemContainer"></div>
+                <!-- Till Management System Option -->
+                <div class="till-option" id="tillOptionBox">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div><i class="fas fa-cash-register fs-5 me-2"></i> <strong>Till Management System</strong> <span class="badge bg-warning text-dark ms-2">+R50/month</span></div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="tillCheckbox" style="width: 2.5rem; height: 1.3rem;">
+                        </div>
+                    </div>
+                    <div class="small text-muted mt-2">Track in-store sales, order status, unified dashboard — customers see "Preparing" & "Ready".</div>
+                </div>
+                <div class="pricing-card mt-3" id="step2PricingPreview"></div>
+                <div class="d-flex gap-2 mt-3">
+                    <button class="btn-secondary-fas" id="backToMenu"><i class="fas fa-arrow-left"></i> Back to Menu</button>
+                    <button class="btn-primary-fas" id="nextToReview">Review & Calculate Total <i class="fas fa-arrow-right"></i></button>
+                </div>
+            </div>
+
+            <!-- STEP 3: Review + PDF + WhatsApp Submission -->
+            <div id="step3-section" class="form-section">
+                <div class="section-title"><i class="fas fa-clipboard-list"></i> Final Review & Monthly Fee</div>
+                <div id="finalReviewContainer"></div>
+                <div class="mt-3">
+                    <button class="btn-pdf" id="downloadFullPDF"><i class="fas fa-file-pdf"></i> Download Menu Application PDF</button>
+                    <button class="btn-whatsapp" id="submitWhatsApp"><i class="fab fa-whatsapp"></i> Submit via WhatsApp (Menu Data)</button>
+                </div>
+                <div class="alert alert-light mt-3 small text-center">
+                    <i class="fas fa-image"></i> After submission, send each menu item image to <strong>+27 81 792 5033</strong> with caption: "[Item Name] - Menu Image"
+                </div>
+                <button class="btn-secondary-fas mt-2 w-100" id="backToAddonsStep"><i class="fas fa-edit"></i> Edit Add-ons / Till</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- CONSTANTS ----------
+    const BASE_MENU_ITEMS_FREE = 10;
+    const BASE_PACKAGE_PRICE = 150;      // R150 for first 10 items
+    const EXTRA_MENU_ITEM_PRICE = 15;     // per extra item beyond 10
+    const EXTRA_ADDON_MONTHLY_FEE = 10;   // per extra add-on beyond 3 free per item
+    const FREE_EXTRA_LIMIT_PER_ITEM = 3;
+    const TILL_SYSTEM_PRICE = 50;
+
+    // Data model
+    let shopInfo = {
+        name: "Spice Route Kitchen",
+        phone: "+27 71 234 5678",
+        email: "spice@example.com",
+        address: "12 Main Street, Cape Town",
+        ownerName: "Thabo Mokoena",
+        businessType: "Takeaway / Fast food"
+    };
+    
+    // Menu items: each has id, name, price, description, category, baseAddons[], extraAddons[]
+    let menuItems = [];
+    let nextItemId = 1;
+    let tillEnabled = false;
+    
+    // Helper: Load demo data from localStorage OR mock registration data (simulate existing shop)
+    function loadShopFromStorage() {
+        const savedShop = localStorage.getItem('fasfood_shop_registration');
+        if(savedShop) {
+            try {
+                const parsed = JSON.parse(savedShop);
+                shopInfo = { ...shopInfo, ...parsed };
+            } catch(e) {}
+        }
+        // update UI
+        document.getElementById('displayShopName').innerText = shopInfo.name;
+        document.getElementById('displayPhone').innerText = shopInfo.phone;
+        document.getElementById('displayEmail').innerText = shopInfo.email;
+        document.getElementById('displayAddress').innerText = shopInfo.address;
+        document.getElementById('displayOwner').innerText = shopInfo.ownerName;
+        document.getElementById('displayBizType').innerText = shopInfo.businessType;
+    }
+    
+    // Save edited shop info
+    document.getElementById('editShopInfoBtn').addEventListener('click', () => {
+        let newName = prompt("Shop name", shopInfo.name);
+        if(newName) shopInfo.name = newName;
+        let newPhone = prompt("Phone number", shopInfo.phone);
+        if(newPhone) shopInfo.phone = newPhone;
+        let newEmail = prompt("Email", shopInfo.email);
+        if(newEmail) shopInfo.email = newEmail;
+        let newAddr = prompt("Address", shopInfo.address);
+        if(newAddr) shopInfo.address = newAddr;
+        let newOwner = prompt("Owner name", shopInfo.ownerName);
+        if(newOwner) shopInfo.ownerName = newOwner;
+        loadShopFromStorage(); // refresh display
+        showToast("Shop info updated");
+    });
+    
+    // Menu Items Rendering (Step1)
+    function renderMenuItemsStep() {
+        const container = document.getElementById('menuItemsContainer');
+        if(!container) return;
+        if(menuItems.length === 0) {
+            container.innerHTML = '<div class="text-center p-4 text-muted"><i class="fas fa-utensils fa-3x mb-2"></i><p>No menu items yet. Click + Add Menu Item</p></div>';
+            return;
+        }
+        container.innerHTML = menuItems.map(item => `
+            <div class="menu-item-card" data-id="${item.id}">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <strong>Item #${menuItems.indexOf(item)+1}</strong>
+                    <button class="btn-sm-icon" onclick="deleteMenuItem(${item.id})" style="background:none; border:none; color:#dc2626;"><i class="fas fa-trash-alt"></i></button>
+                </div>
+                <div class="form-group"><label class="form-label">Item Name *</label><input type="text" class="form-input item-name" value="${escapeHtml(item.name)}" data-id="${item.id}" placeholder="e.g., Grilled Chicken Burger"></div>
+                <div class="form-group"><label class="form-label">Customer Price (R) *</label><input type="number" step="0.01" class="form-input item-price" value="${item.price}" data-id="${item.id}" placeholder="69.99"></div>
+                <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea item-desc" rows="2" data-id="${item.id}" placeholder="Ingredients, taste notes...">${escapeHtml(item.description)}</textarea></div>
+                <div class="form-group"><label class="form-label">Category (optional)</label><input type="text" class="form-input item-cat" value="${escapeHtml(item.category)}" data-id="${item.id}" placeholder="Burgers, Sides, etc"></div>
+            </div>
+        `).join('');
+        // attach live updates
+        document.querySelectorAll('.item-name').forEach(inp => inp.addEventListener('change', (e) => updateItemField(parseInt(inp.dataset.id), 'name', inp.value)));
+        document.querySelectorAll('.item-price').forEach(inp => inp.addEventListener('change', (e) => updateItemField(parseInt(inp.dataset.id), 'price', parseFloat(inp.value) || 0)));
+        document.querySelectorAll('.item-desc').forEach(inp => inp.addEventListener('change', (e) => updateItemField(parseInt(inp.dataset.id), 'description', inp.value)));
+        document.querySelectorAll('.item-cat').forEach(inp => inp.addEventListener('change', (e) => updateItemField(parseInt(inp.dataset.id), 'category', inp.value)));
+    }
+    
+    window.deleteMenuItem = (id) => {
+        if(menuItems.length === 1) { showToast("You need at least one menu item"); return; }
+        menuItems = menuItems.filter(i => i.id !== id);
+        renderMenuItemsStep();
+        renderAddonsPerItem(); // sync step2
+    };
+    
+    function updateItemField(id, field, value) {
+        let item = menuItems.find(i => i.id === id);
+        if(item) item[field] = value;
+        renderAddonsPerItem(); // refresh step2 preview
+    }
+    
+    function addNewMenuItem() {
+        menuItems.push({ id: nextItemId++, name: "New Item", price: 0, description: "", category: "", baseAddons: [], extraAddons: [] });
+        renderMenuItemsStep();
+        renderAddonsPerItem();
+    }
+    
+    // Step 2: Render add-ons management (per item base + extra)
+    function renderAddonsPerItem() {
+        const container = document.getElementById('addonsPerItemContainer');
+        if(!container) return;
+        if(menuItems.length === 0) { container.innerHTML = '<div class="alert alert-warning">No menu items. Go back to add items.</div>'; return; }
+        container.innerHTML = menuItems.map((item, idx) => {
+            let chargeableCount = Math.max(0, item.extraAddons.length - FREE_EXTRA_LIMIT_PER_ITEM);
+            let extraMonthly = chargeableCount * EXTRA_ADDON_MONTHLY_FEE;
+            return `
+                <div class="menu-item-card mb-3">
+                    <h6 class="fw-bold">${idx+1}. ${item.name || "Unnamed"} <span class="text-muted">(R${parseFloat(item.price).toFixed(2)})</span></h6>
+                    <div><label class="form-label">Base Add-ons (included FREE for customer)</label>
+                        <div class="addons-list" id="baseList-${item.id}">${item.baseAddons.map((a, i)=>`<div class="addon-tag"><i class="fas fa-check-circle text-success"></i> ${escapeHtml(a)} <button class="remove-addon" onclick="removeBaseAddon(${item.id},${i})"><i class="fas fa-times-circle"></i></button></div>`).join('')}</div>
+                        <div class="input-group mt-1"><input type="text" id="baseInput-${item.id}" class="form-control form-control-sm" placeholder="e.g., Lettuce, Tomato"><button class="btn btn-sm btn-outline-primary" onclick="addBaseAddon(${item.id})">+ Add</button></div>
+                    </div>
+                    <div class="mt-3"><label class="form-label">Extra Add-ons (customer pays extra, YOU keep 100%)</label>
+                        <div class="addons-list" id="extraList-${item.id}">${item.extraAddons.map((a, i)=>`<div class="extra-tag"><i class="fas fa-plus-circle text-warning"></i> ${escapeHtml(a)} <button class="remove-addon" onclick="removeExtraAddon(${item.id},${i})"><i class="fas fa-times-circle"></i></button></div>`).join('')}</div>
+                        <div class="input-group mt-1"><input type="text" id="extraInput-${item.id}" class="form-control form-control-sm" placeholder="e.g., Extra Cheese +R10, Bacon +R15"><button class="btn btn-sm btn-outline-warning" onclick="addExtraAddon(${item.id})">+ Add Extra</button></div>
+                        <div class="small mt-1"><span class="${chargeableCount>0 ? 'paid-badge' : 'free-badge'}">${chargeableCount>0 ? `${chargeableCount} extra add-on(s) → +R${extraMonthly}/month` : `First ${FREE_EXTRA_LIMIT_PER_ITEM} extra add-ons FREE`}</span></div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+    
+    window.addBaseAddon = (itemId) => {
+        let input = document.getElementById(`baseInput-${itemId}`);
+        let val = input.value.trim();
+        if(!val) return;
+        let item = menuItems.find(i=>i.id===itemId);
+        if(item) { item.baseAddons.push(val); input.value = ''; renderAddonsPerItem(); updatePricingStep2(); }
+    };
+    window.removeBaseAddon = (itemId, idx) => {
+        let item = menuItems.find(i=>i.id===itemId);
+        if(item) { item.baseAddons.splice(idx,1); renderAddonsPerItem(); updatePricingStep2(); }
+    };
+    window.addExtraAddon = (itemId) => {
+        let input = document.getElementById(`extraInput-${itemId}`);
+        let val = input.value.trim();
+        if(!val) return;
+        let item = menuItems.find(i=>i.id===itemId);
+        if(item) { item.extraAddons.push(val); input.value = ''; renderAddonsPerItem(); updatePricingStep2(); }
+    };
+    window.removeExtraAddon = (itemId, idx) => {
+        let item = menuItems.find(i=>i.id===itemId);
+        if(item) { item.extraAddons.splice(idx,1); renderAddonsPerItem(); updatePricingStep2(); }
+    };
+    
+    // Pricing calculations
+    function getMenuMonthlyFee() {
+        let totalItems = menuItems.length;
+        if(totalItems <= BASE_MENU_ITEMS_FREE) return BASE_PACKAGE_PRICE;
+        else return BASE_PACKAGE_PRICE + (totalItems - BASE_MENU_ITEMS_FREE) * EXTRA_MENU_ITEM_PRICE;
+    }
+    function getExtraAddonsTotalFee() {
+        let total = 0;
+        menuItems.forEach(item => {
+            let extraCount = item.extraAddons.length;
+            let chargeable = Math.max(0, extraCount - FREE_EXTRA_LIMIT_PER_ITEM);
+            total += chargeable * EXTRA_ADDON_MONTHLY_FEE;
+        });
+        return total;
+    }
+    function getTillFee() { return tillEnabled ? TILL_SYSTEM_PRICE : 0; }
+    function getGrandTotal() { return getMenuMonthlyFee() + getExtraAddonsTotalFee() + getTillFee(); }
+    
+    function updatePricingStep2() {
+        let container = document.getElementById('step2PricingPreview');
+        if(!container) return;
+        let itemsCount = menuItems.length;
+        let menuFee = getMenuMonthlyFee();
+        let extraFee = getExtraAddonsTotalFee();
+        let tillFee = getTillFee();
+        let total = getGrandTotal();
+        container.innerHTML = `
+            <div class="pricing-row"><span>📋 Menu items (${itemsCount})</span><span><strong>R${menuFee}</strong></span></div>
+            <div class="pricing-row"><span>✨ Extra add-ons (monthly fee)</span><span>R${extraFee}</span></div>
+            <div class="pricing-row"><span>🧾 Till System</span><span>${tillEnabled ? `R${TILL_SYSTEM_PRICE}` : "R0"}</span></div>
+            <div class="total-amount"><span>Total Monthly Subscription:</span><span><strong>R${total}</strong></span></div>
+            <div class="small mt-2">First ${FREE_EXTRA_LIMIT_PER_ITEM} extra add-ons per item FREE | First ${BASE_MENU_ITEMS_FREE} menu items = R${BASE_PACKAGE_PRICE}</div>
+        `;
+    }
+    
+    // Step 3: Full Review
+    function renderFinalReview() {
+        let menuFee = getMenuMonthlyFee(), extraFee = getExtraAddonsTotalFee(), tillFee = getTillFee(), total = getGrandTotal();
+        let itemsHtml = menuItems.map((item, idx) => `
+            <div class="review-block">
+                <strong>${idx+1}. ${escapeHtml(item.name)}</strong> — Customer Price: R${parseFloat(item.price).toFixed(2)}<br>
+                ${item.description ? `<span class="text-muted small">📝 ${escapeHtml(item.description)}</span><br>` : ''}
+                ${item.category ? `<span class="badge bg-light">${escapeHtml(item.category)}</span><br>` : ''}
+                ${item.baseAddons.length ? `<span class="text-success small">✓ Base add-ons (free): ${item.baseAddons.join(', ')}</span><br>` : ''}
+                ${item.extraAddons.length ? `<span class="text-warning small">✨ Extra add-ons (customer pays): ${item.extraAddons.join(', ')}</span><br>` : ''}
+                <span class="small text-muted">Extra monthly fee: +R${Math.max(0, (item.extraAddons.length - FREE_EXTRA_LIMIT_PER_ITEM)) * EXTRA_ADDON_MONTHLY_FEE}</span>
+            </div>
+        `).join('');
+        document.getElementById('finalReviewContainer').innerHTML = `
+            <div class="review-block"><strong><i class="fas fa-store"></i> Shop:</strong> ${escapeHtml(shopInfo.name)}<br>
+            📞 ${shopInfo.phone} &nbsp; 📧 ${shopInfo.email}<br>
+            📍 ${shopInfo.address}<br>
+            👤 Owner: ${shopInfo.ownerName} (${shopInfo.businessType})</div>
+            <h6 class="mt-2">Menu Items (${menuItems.length})</h6>
+            ${itemsHtml}
+            <div class="pricing-card mt-3">
+                <div class="pricing-row"><span>Menu items fee</span><span>R${menuFee}</span></div>
+                <div class="pricing-row"><span>Extra add-ons fee</span><span>R${extraFee}</span></div>
+                <div class="pricing-row"><span>Till system</span><span>R${tillFee}</span></div>
+                <div class="total-amount mt-2"><span><strong>YOUR MONTHLY TOTAL</strong></span><span><strong>R${total}</strong></span></div>
+                <div class="small mt-2 text-center">First ${FREE_EXTRA_LIMIT_PER_ITEM} extra add-ons per item free · First ${BASE_MENU_ITEMS_FREE} items in base package</div>
+            </div>
+        `;
+    }
+    
+    // PDF Generation
+    function downloadCompletePDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        doc.setFillColor(240,87,45); doc.rect(0,0,210,35,'F'); doc.setTextColor(255); doc.setFontSize(18); doc.text('Fasfood - Menu Application',105,22,{align:'center'});
+        doc.setTextColor(0); doc.setFontSize(10);
+        let y = 45;
+        doc.text(`Shop: ${shopInfo.name}`,20,y); y+=5;
+        doc.text(`Phone: ${shopInfo.phone} | Email: ${shopInfo.email}`,20,y); y+=5;
+        doc.text(`Address: ${shopInfo.address}`,20,y); y+=5;
+        doc.text(`Owner: ${shopInfo.ownerName} (${shopInfo.businessType})`,20,y); y+=8;
+        doc.setFont('helvetica','bold'); doc.text(`Menu Items (${menuItems.length})`,20,y); y+=6; doc.setFont('helvetica','normal');
+        menuItems.forEach((it,idx)=>{
+            if(y>270){ doc.addPage(); y=20; }
+            doc.text(`${idx+1}. ${it.name} - Customer R${parseFloat(it.price).toFixed(2)}`,20,y); y+=4;
+            if(it.description) doc.text(`   ${it.description.substring(0,60)}`,22,y); y+=4;
+            if(it.baseAddons.length) doc.text(`   Base add-ons: ${it.baseAddons.join(', ')}`,22,y); y+=4;
+            if(it.extraAddons.length) doc.text(`   Extra add-ons: ${it.extraAddons.join(', ')}`,22,y); y+=5;
+        });
+        let total = getGrandTotal();
+        doc.setFont('helvetica','bold'); doc.text(`Monthly Subscription: R${total} (menu + extras + till)`,20,y+6);
+        doc.save(`${shopInfo.name.replace(/\s/g,'_')}_Menu_Registration.pdf`);
+        showToast("PDF downloaded");
+    }
+    
+    function whatsappSubmit() {
+        let total = getGrandTotal();
+        let msg = `*FASFOOD MENU REGISTRATION*%0A%0A*Shop:* ${shopInfo.name}%0A*Phone:* ${shopInfo.phone}%0A*Address:* ${shopInfo.address}%0A*Owner:* ${shopInfo.ownerName}%0A%0A*MENU (${menuItems.length} items):*%0A`;
+        menuItems.forEach((it,i)=>{
+            msg += `${i+1}. *${it.name}* - R${parseFloat(it.price).toFixed(2)}%0A`;
+            if(it.baseAddons.length) msg += `   ✓ Base: ${it.baseAddons.join(', ')}%0A`;
+            if(it.extraAddons.length) msg += `   ➕ Extras: ${it.extraAddons.join(', ')}%0A`;
+        });
+        msg += `%0A*Till System:* ${tillEnabled ? "Yes (+R50)" : "No"}%0A`;
+        msg += `*Total Monthly Fee:* R${total} (menu + extra add-ons monthly + till)%0A`;
+        msg += `%0APlease send menu images to +27 81 792 5033 with item name.`;
+        window.open(`https://wa.me/27817925033?text=${msg}`,'_blank');
+        showToast("Opening WhatsApp...");
+    }
+    
+    // Navigation & Event binding
+    function showStep(step) {
+        document.querySelectorAll('.form-section').forEach((sec,i)=>{ sec.classList.remove('active'); });
+        document.getElementById(`step${step}-section`).classList.add('active');
+        document.querySelectorAll('.step').forEach((el,idx)=>{ el.classList.remove('active','completed'); if(idx+1<step) el.classList.add('completed'); if(idx+1===step) el.classList.add('active'); });
+        if(step===2) { renderAddonsPerItem(); updatePricingStep2(); }
+        if(step===3) renderFinalReview();
+    }
+    
+    // Till checkbox listener
+    document.getElementById('tillCheckbox').addEventListener('change', (e) => { tillEnabled = e.target.checked; document.getElementById('tillOptionBox').classList.toggle('selected', tillEnabled); updatePricingStep2(); });
+    
+    // Initial load
+    loadShopFromStorage();
+    // Add demo menu items (sample)
+    menuItems.push({ id: nextItemId++, name: "Classic Beef Burger", price: 69.99, description: "Juicy beef patty with fresh veggies", category: "Burgers", baseAddons: ["Lettuce", "Tomato"], extraAddons: ["Extra Cheese +R12", "Bacon +R18"] });
+    menuItems.push({ id: nextItemId++, name: "Spicy Chicken Wings", price: 49.99, description: "6 pieces, peri-peri glaze", category: "Starters", baseAddons: ["Dipping Sauce"], extraAddons: ["Extra Wings +R25"] });
+    renderMenuItemsStep();
+    renderAddonsPerItem();
+    updatePricingStep2();
+    // Buttons
+    document.getElementById('addMenuItemBtn').addEventListener('click', addNewMenuItem);
+    document.getElementById('nextToAddons').addEventListener('click', ()=>{ showStep(2); });
+    document.getElementById('backToMenu').addEventListener('click', ()=>{ showStep(1); });
+    document.getElementById('nextToReview').addEventListener('click', ()=>{ showStep(3); });
+    document.getElementById('backToAddonsStep').addEventListener('click', ()=>{ showStep(2); });
+    document.getElementById('downloadFullPDF').addEventListener('click', downloadCompletePDF);
+    document.getElementById('submitWhatsApp').addEventListener('click', whatsappSubmit);
+    document.getElementById('backToMenu').addEventListener('click', ()=>showStep(1));
+    document.getElementById('backToAddonsStep').addEventListener('click', ()=>showStep(2));
+    
+    function showToast(msg) { let t=document.createElement('div'); t.className='toast-msg'; t.innerText=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),2500); }
+    function escapeHtml(str) { if(!str) return ''; return str.replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+</script>
+</body>
+</html>
